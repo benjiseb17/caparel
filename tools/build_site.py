@@ -24,8 +24,8 @@ LASTMOD = datetime.date.today().isoformat()  # date de génération
 GA_ID = "G-P036N52G6F"
 # Identifiant du Meta Pixel (Facebook / Instagram), uniquement des chiffres. Vide = désactivé.
 META_PIXEL_ID = ""
-# Blog : les articles sont prêts mais ne sont générés que si CAPAREL_BLOG=1 (en attente de validation).
-BLOG_PUBLIE = os.environ.get("CAPAREL_BLOG") == "1"
+# Blog publié par défaut ; CAPAREL_BLOG=0 pour le désactiver temporairement.
+BLOG_PUBLIE = os.environ.get("CAPAREL_BLOG", "1") != "0"
 MAPS_URL = "https://maps.google.com/?cid=12363341371844099198"  # fiche Google Business Profile
 
 CP_SECTION = open(os.path.join(ROOT, "tools", "cp_section.html"), encoding="utf-8").read()
