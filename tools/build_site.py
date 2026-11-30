@@ -6,9 +6,13 @@ site/app.js). Usage : python3 tools/build_site.py
 import datetime
 import json
 import os
+import re
+import sys
 from html import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from blog_articles import ARTICLES, FAQS, DATE as BLOG_DATE  # noqa: E402
 SITE = os.path.join(ROOT, "site")
 BASE = "https://caparel.fr"
 TEL = "06 64 26 93 03"
@@ -17,9 +21,11 @@ MAIL = "contact@caparel.fr"
 LASTMOD = datetime.date.today().isoformat()  # date de génération
 # Identifiant Google Analytics 4 (format G-XXXXXXXXXX). Tant qu'il est vide, aucun
 # outil de mesure ni bandeau de cookies n'est ajouté au site.
-GA_ID = ""
+GA_ID = "G-P036N52G6F"
 # Identifiant du Meta Pixel (Facebook / Instagram), uniquement des chiffres. Vide = désactivé.
 META_PIXEL_ID = ""
+# Blog : les articles sont prêts mais ne sont générés que si CAPAREL_BLOG=1 (en attente de validation).
+BLOG_PUBLIE = os.environ.get("CAPAREL_BLOG") == "1"
 MAPS_URL = "https://maps.google.com/?cid=12363341371844099198"  # fiche Google Business Profile
 
 CP_SECTION = open(os.path.join(ROOT, "tools", "cp_section.html"), encoding="utf-8").read()
@@ -213,6 +219,7 @@ def header(active):
 
 
 def footer():
+    blog_item = '          <li><a href="/blog/">Blog</a></li>\n' if BLOG_PUBLIE else ""
     cookies_link = ' · <a href="#" data-cookies>Gérer les cookies</a>' if (GA_ID or META_PIXEL_ID) else ""
     villes = "\n".join(
         f'          <li><a href="/aide-a-domicile/{c[0]}/">Aide à domicile à {c[1]}</a></li>' for c in CITIES
@@ -233,7 +240,7 @@ def footer():
           <li><a href="/services">Nos services</a></li>
           <li><a href="/tarifs">Nos tarifs</a></li>
           <li><a href="/faq">FAQ</a></li>
-          <li><a href="/recrutement">Recrutement</a></li>
+{blog_item}          <li><a href="/recrutement">Recrutement</a></li>
           <li><a href="/demande">Demande de devis</a></li>
           <li><a href="/#contact">Contact</a></li>
         </ul>
@@ -1409,6 +1416,126 @@ def page_404():
     return page_texte("/404", "Page introuvable | Caparel", "Page introuvable.", "Page introuvable", corps, noindex=True)
 
 
+
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+        "septembre", "octobre", "novembre", "décembre"]
+ARTICLE = {a["slug"]: a for a in ARTICLES}
+
+
+def date_fr(iso):
+    y, m, d = iso.split("-")
+    return f"{int(d)} {MOIS[int(m) - 1]} {y}"
+
+
+def nbsp(html):
+    """Espaces insécables avant ? ! : ; % € (hors balises) pour une typographie française propre."""
+    def texte(m):
+        return re.sub(r"(?<=\S) ([?!:;%€»])", "\u00a0\\1", m.group(0))
+    return re.sub(r"(?<=>)[^<]+(?=<)", texte, html)
+
+
+def article_cards(slugs):
+    out = []
+    for slug in slugs:
+        a = ARTICLE[slug]
+        out.append(
+            f'<a class="blog-card" href="/blog/{slug}/"><span class="blog-tag">{a["minutes"]} min de lecture</span>'
+            f'<b>{escape(a["titre"])}</b><p>{escape(a["intro"])}</p><span class="blog-more">Lire l\'article →</span></a>'
+        )
+    return "\n      ".join(out)
+
+
+def page_blog_index():
+    desc = "Conseils et guides de Caparel : crédit d'impôt, avance immédiate, APA, mandataire ou prestataire, choisir une aide à domicile pour une personne âgée."
+    h = head("Blog aide à domicile : conseils et guides pratiques | Caparel", desc, "/blog/",
+             [breadcrumb_ld([("Accueil", "/"), ("Blog", "/blog/")])])
+    h += header("")
+    h += f"""
+<section class="page-hero">
+  <div class="container">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Blog</span></nav>
+    <h1>Le blog Caparel</h1>
+    <p>Des guides pratiques pour les personnes âgées et leurs proches : aides financières, crédit d'impôt, choisir son aide à domicile.</p>
+  </div>
+</section>
+
+<section style="padding-top:40px">
+  <div class="container">
+    <div class="blog-grid">
+      {article_cards([a["slug"] for a in ARTICLES])}
+    </div>
+  </div>
+</section>
+
+{cta_band("Une question sur votre situation ?", "Notre équipe vous répond 7j/7, de 9h à 18h.", "Demander un devis gratuit", "/demande")}"""
+    h += footer()
+    return nbsp(h)
+
+
+def page_article(a):
+    path = f"/blog/{a['slug']}/"
+    ld = [
+        {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": a["titre"],
+            "description": a["meta"],
+            "datePublished": BLOG_DATE,
+            "dateModified": LASTMOD,
+            "inLanguage": "fr-FR",
+            "image": BASE + "/images/hero.jpg",
+            "mainEntityOfPage": BASE + path,
+            "author": {"@type": "Organization", "name": "Caparel", "url": BASE + "/"},
+            "publisher": {"@type": "Organization", "name": "Caparel", "logo": {"@type": "ImageObject", "url": BASE + "/images/logo.png"}},
+        },
+        breadcrumb_ld([("Accueil", "/"), ("Blog", "/blog/"), (a["titre"], path)]),
+    ]
+    faq = [("", q, f"<p>{escape(r)}</p>", r) for q, r in FAQS.get(a["slug"], [])]
+    if faq:
+        ld.append(faq_jsonld(faq))
+    h = head(f"{a['titre']} | Caparel", a["meta"], path, ld)
+    h += header("")
+    if a.get("cta") == "recrutement":
+        cta = cta_band("Envie de rejoindre Caparel ?", "Postulez en quelques minutes, nous vous recontactons rapidement.", "Voir la page Recrutement", "/recrutement")
+    else:
+        cta = cta_band("Une question sur votre situation ?", "Parlez-nous de vos besoins, le devis est gratuit et sans engagement.", "Demander un devis gratuit", "/demande")
+    h += f"""
+<section class="page-hero">
+  <div class="container">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/blog/">Blog</a> › <span>Article</span></nav>
+    <h1>{escape(a["titre"])}</h1>
+    <p class="article-meta">Publié le {date_fr(BLOG_DATE)} · {a["minutes"]} min de lecture</p>
+  </div>
+</section>
+
+<article style="padding:32px 0 70px">
+  <div class="container" style="max-width:780px">
+    <div class="article">
+      <p class="lead-article">{escape(a["intro"])}</p>
+{a["corps"]}
+    </div>
+    <div class="faq-list" style="margin-top:44px;max-width:none">
+      <h2 style="font-size:1.4rem;margin-bottom:6px">Questions fréquentes</h2>
+      {faq_items(faq)}
+    </div>
+  </div>
+</article>
+
+{cta}
+<section style="padding:56px 0">
+  <div class="container">
+    <h2 style="font-size:1.5rem;margin-bottom:22px;text-align:center">À lire aussi</h2>
+    <div class="blog-grid">
+      {article_cards(a["lies"])}
+    </div>
+  </div>
+</section>
+"""
+    h += footer()
+    return nbsp(h)
+
+
+
 def page_villes_hub():
     desc = "Caparel intervient à Neuilly-sur-Seine, Paris, Levallois-Perret, Boulogne-Billancourt, Courbevoie, Puteaux, Suresnes, Clichy, Issy-les-Moulineaux et Saint-Cloud. Trouvez votre aide à domicile."
     h = head("Aide à domicile en Hauts-de-Seine et à Paris — nos villes | Caparel", desc, "/aide-a-domicile/",
@@ -1461,11 +1588,17 @@ def main():
         "/aide-a-domicile/": page_villes_hub(),
     }
     pages.update(city_pages())
+    if BLOG_PUBLIE:
+        pages["/blog/"] = page_blog_index()
+        for art in ARTICLES:
+            pages[f"/blog/{art['slug']}/"] = page_article(art)
     for p, c in pages.items():
         write(p, c)
 
     urls = ["/", "/services", "/tarifs", "/faq", "/recrutement", "/demande", "/aide-a-domicile/"]
     urls += [f"/aide-a-domicile/{c[0]}/" for c in CITIES]
+    if BLOG_PUBLIE:
+        urls += ["/blog/"] + [f"/blog/{art['slug']}/" for art in ARTICLES]
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for u in urls:
         xml += f"  <url>\n    <loc>{BASE}{u}</loc>\n    <lastmod>{LASTMOD}</lastmod>\n  </url>\n"

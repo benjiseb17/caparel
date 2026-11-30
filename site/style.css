@@ -448,3 +448,31 @@ footer .footer-bottom a{text-decoration:underline;}
 .consent-actions{display:flex;gap:10px;}
 .consent-actions .btn{padding:10px 20px;font-size:.88rem;}
 @media (max-width:900px){.consent{bottom:84px;}}
+
+/* Blog */
+.blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.blog-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:26px;display:flex;flex-direction:column;gap:10px;transition:transform .18s ease,box-shadow .18s ease;}
+.blog-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);}
+.blog-tag{align-self:flex-start;font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--teal-ink);background:var(--mint);padding:5px 12px;border-radius:999px;}
+.blog-card b{font-family:'Plus Jakarta Sans',sans-serif;color:var(--navy);font-size:1.12rem;line-height:1.3;}
+.blog-card p{color:var(--muted);font-size:.92rem;margin:0;}
+.blog-more{margin-top:auto;color:var(--teal-ink);font-weight:700;font-size:.88rem;}
+.article-meta{font-size:.9rem;}
+.article{font-size:1.06rem;line-height:1.75;color:var(--ink);}
+.article .lead-article{font-size:1.18rem;color:var(--navy);font-weight:500;margin-bottom:24px;}
+.article h2{font-size:1.5rem;margin:38px 0 12px;}
+.article h3{font-size:1.15rem;margin:24px 0 8px;}
+.article p{margin-bottom:14px;}
+.article ul,.article ol{margin:0 0 16px 22px;}
+.article ul{list-style:disc;}
+.article ol{list-style:decimal;}
+.article li{margin-bottom:8px;}
+.article a{color:var(--teal-ink);font-weight:600;text-decoration:underline;}
+.article b{color:var(--navy);}
+.note-article{background:var(--cream);border:1px solid #f1e8da;border-radius:var(--r-md);padding:16px 20px;font-size:.92rem;color:var(--muted);}
+.table-article{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:.95rem;}
+.table-article th{background:var(--navylogo);color:#fff;padding:12px 14px;text-align:left;font-size:.86rem;}
+.table-article td{padding:12px 14px;border-bottom:1px solid var(--line);}
+.table-article td:last-child{font-weight:700;color:var(--teal-ink);}
+@media (max-width:960px){.blog-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:640px){.blog-grid{grid-template-columns:1fr;}.article{font-size:1.02rem;}}
