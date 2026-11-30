@@ -6,7 +6,6 @@ import { NAV_FAMILLE } from "@/lib/navigation";
 import Icone from "@/components/charte/Icone";
 import ListeInterventions from "@/components/charte/ListeInterventions";
 import { getCompteById, getInterventionsFamille } from "@/lib/airtable";
-import { isDemoMode } from "@/lib/demo";
 import { formatEuros, formatHeures } from "@/lib/format";
 
 const MOIS_LABEL = new Intl.DateTimeFormat("fr-FR", {
@@ -23,7 +22,7 @@ export default async function InterventionsPage() {
 
   // Réservé aux familles, et l'autorisation est relue depuis Airtable à chaque
   // affichage plutôt que prise dans le jeton de session.
-  const profil = isDemoMode() ? null : await getCompteById(session.user.id);
+  const profil = await getCompteById(session.user.id);
 
   if (profil?.role !== "famille") {
     redirect("/");

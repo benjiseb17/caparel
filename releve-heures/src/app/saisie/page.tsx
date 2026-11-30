@@ -4,7 +4,6 @@ import Header from "@/components/charte/Header";
 import ReleveForm from "@/components/intervenante/ReleveForm";
 import { NAV_INTERVENANTE } from "@/lib/navigation";
 import { getClientsForIntervenant, getCompteById } from "@/lib/airtable";
-import { isDemoMode, getDemoClientsForIntervenant } from "@/lib/demo";
 
 export default async function SaisiePage() {
   const session = await auth();
@@ -13,17 +12,15 @@ export default async function SaisiePage() {
     redirect("/login");
   }
 
-  const [profil, clients] = isDemoMode()
-    ? [null, getDemoClientsForIntervenant()]
-    : await Promise.all([
-        getCompteById(session.user.id),
-        getClientsForIntervenant(session.user.id),
-      ]);
+  const [profil, clients] = await Promise.all([
+    getCompteById(session.user.id),
+    getClientsForIntervenant(session.user.id),
+  ]);
 
   // Seule une intervenante saisit des relevés : la fiche d'un référent ou d'une
   // famille ne vit pas dans la table Intervenants, et un relevé à son nom serait
   // refusé par Airtable.
-  if (!isDemoMode() && profil?.role !== "intervenante") {
+  if (profil?.role !== "intervenante") {
     redirect("/");
   }
 

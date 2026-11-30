@@ -13,12 +13,6 @@ import {
   resumeMoisFamille,
   getSuivisDuClient,
 } from "@/lib/airtable";
-import {
-  isDemoMode,
-  DEMO_INTERVENANT,
-  getDemoClientsForIntervenant,
-  getDemoStatsMensuelles,
-} from "@/lib/demo";
 
 function resoudreMois(param?: string) {
   const now = new Date();
@@ -72,9 +66,7 @@ export default async function AccueilPage({
   const { refDate, label, estMoisCourant, moisPrecedent, moisSuivant } =
     resoudreMois(mois);
 
-  const profil = isDemoMode()
-    ? DEMO_INTERVENANT
-    : await getCompteById(session.user.id);
+  const profil = await getCompteById(session.user.id);
 
   // Une famille a son propre écran : rien de ce qui suit ne la concerne.
   if (profil?.role === "famille") {
@@ -103,7 +95,7 @@ export default async function AccueilPage({
   const nomComplet = profil?.nomComplet || session.user.nomComplet || "";
 
   // Un référent n'intervient pas : il n'a ni clients assignés ni heures à
-  // récapituler. Son accueil garde l'habillage d'origine, faute de maquette.
+  // récapituler. Son accueil montre l'activité de Caparel à la place.
   if (profil?.role === "referent") {
     const maintenant = new Date();
     return (
@@ -116,21 +108,11 @@ export default async function AccueilPage({
     );
   }
 
-  const [clients, statsMois] = isDemoMode()
-    ? [
-        getDemoClientsForIntervenant(),
-        await getDemoStatsMensuelles(tauxHoraire, refDate),
-      ]
-    : await (async () => {
-        const [clientsRes, releveHeures] = await Promise.all([
-          getClientsForIntervenant(session.user.id),
-          getReleveHeuresIntervenant(session.user.id),
-        ]);
-        return [
-          clientsRes,
-          calculerStatsMensuelles(releveHeures, tauxHoraire, refDate),
-        ] as const;
-      })();
+  const [clients, releveHeures] = await Promise.all([
+    getClientsForIntervenant(session.user.id),
+    getReleveHeuresIntervenant(session.user.id),
+  ]);
+  const statsMois = calculerStatsMensuelles(releveHeures, tauxHoraire, refDate);
 
   return (
     <AccueilIntervenante

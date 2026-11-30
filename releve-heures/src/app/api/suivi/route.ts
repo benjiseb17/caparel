@@ -5,7 +5,6 @@ import {
   getCompteById,
   getInterventionsFamille,
 } from "@/lib/airtable";
-import { isDemoMode } from "@/lib/demo";
 
 const LONGUEUR_MAX = 2000;
 
@@ -13,13 +12,6 @@ export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Non authentifie" }, { status: 401 });
-  }
-
-  if (isDemoMode()) {
-    return NextResponse.json(
-      { error: "Suivi indisponible en mode demo" },
-      { status: 400 }
-    );
   }
 
   // Seule une famille écrit dans son propre suivi, et l'autorisation est relue

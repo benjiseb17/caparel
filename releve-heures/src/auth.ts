@@ -2,7 +2,6 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { getCompteByEmail, type RoleCompte } from "@/lib/airtable";
-import { isDemoMode, DEMO_INTERVENANT } from "@/lib/demo";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
@@ -22,26 +21,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         if (!email || !password) return null;
 
-        const intervenant = isDemoMode()
-          ? email.toLowerCase() === DEMO_INTERVENANT.email.toLowerCase()
-            ? DEMO_INTERVENANT
-            : null
-          : await getCompteByEmail(email);
-        if (!intervenant || !intervenant.actif) return null;
-        if (!intervenant.motDePasseHash) return null;
+        const compte = await getCompteByEmail(email);
+        if (!compte || !compte.actif) return null;
+        if (!compte.motDePasseHash) return null;
 
-        const valid = await bcrypt.compare(
-          password,
-          intervenant.motDePasseHash
-        );
+        const valid = await bcrypt.compare(password, compte.motDePasseHash);
         if (!valid) return null;
 
         return {
-          id: intervenant.id,
-          name: intervenant.nomComplet,
-          email: intervenant.email,
-          nomComplet: intervenant.nomComplet,
-          role: intervenant.role,
+          id: compte.id,
+          name: compte.nomComplet,
+          email: compte.email,
+          nomComplet: compte.nomComplet,
+          role: compte.role,
         };
       },
     }),

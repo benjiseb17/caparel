@@ -5,7 +5,6 @@ import {
   getCompteById,
   getRelevesByIntervenant,
 } from "@/lib/airtable";
-import { isDemoMode, addDemoReleve, getDemoReleves } from "@/lib/demo";
 import { calculerHeures, dateSaisissable } from "@/lib/heures";
 
 export async function GET() {
@@ -15,9 +14,7 @@ export async function GET() {
   }
 
   try {
-    const releves = isDemoMode()
-      ? await getDemoReleves()
-      : await getRelevesByIntervenant(session.user.id);
+    const releves = await getRelevesByIntervenant(session.user.id);
 
     return NextResponse.json({ releves });
   } catch (error) {
@@ -38,10 +35,7 @@ export async function POST(request: Request) {
   // Seule une intervenante figure dans la table Intervenants : un relevé au nom
   // d'un référent ou d'une famille serait refusé par Airtable. On le dit
   // clairement plutôt que de laisser remonter une erreur 500.
-  if (
-    !isDemoMode() &&
-    (await getCompteById(session.user.id))?.role !== "intervenante"
-  ) {
+  if ((await getCompteById(session.user.id))?.role !== "intervenante") {
     return NextResponse.json(
       { error: "Seules les intervenantes saisissent des relevés d'heures." },
       { status: 403 }
@@ -114,9 +108,7 @@ export async function POST(request: Request) {
   };
 
   try {
-    const id = isDemoMode()
-      ? await addDemoReleve(nouveauReleve)
-      : await creerReleve(nouveauReleve);
+    const id = await creerReleve(nouveauReleve);
 
     return NextResponse.json({ id, heuresRealisees }, { status: 201 });
   } catch (error) {

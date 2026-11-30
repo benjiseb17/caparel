@@ -4,7 +4,6 @@ import Header from "@/components/charte/Header";
 import Icone from "@/components/charte/Icone";
 import { NAV_INTERVENANTE } from "@/lib/navigation";
 import { getCompteById, getFichesDePaieByIntervenant } from "@/lib/airtable";
-import { isDemoMode, getDemoFichesDePaie } from "@/lib/demo";
 import { formatMoisFr } from "@/lib/format";
 
 export default async function FichesDePaiePage() {
@@ -16,16 +15,11 @@ export default async function FichesDePaiePage() {
 
   // Réservé aux intervenantes : ni un référent ni une famille n'a de fiche de
   // paie. L'autorisation est relue depuis Airtable à chaque affichage.
-  if (
-    !isDemoMode() &&
-    (await getCompteById(session.user.id))?.role !== "intervenante"
-  ) {
+  if ((await getCompteById(session.user.id))?.role !== "intervenante") {
     redirect("/");
   }
 
-  const fiches = isDemoMode()
-    ? getDemoFichesDePaie()
-    : await getFichesDePaieByIntervenant(session.user.id);
+  const fiches = await getFichesDePaieByIntervenant(session.user.id);
 
   return (
     <div className="cp-root">
@@ -69,7 +63,7 @@ export default async function FichesDePaiePage() {
                         Télécharger
                       </a>
                     ) : (
-                      <span className="a-row__meta">Indisponible (démo)</span>
+                      <span className="a-row__meta">PDF manquant</span>
                     )}
                   </li>
                 ))}

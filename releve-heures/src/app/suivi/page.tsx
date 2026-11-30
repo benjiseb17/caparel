@@ -9,7 +9,6 @@ import {
   getInterventionsFamille,
   getSuivisDuClient,
 } from "@/lib/airtable";
-import { isDemoMode } from "@/lib/demo";
 import { formatDateFr } from "@/lib/format";
 
 const HORODATAGE = new Intl.DateTimeFormat("fr-FR", {
@@ -32,7 +31,7 @@ export default async function SuiviPage() {
 
   // Réservé aux familles, et l'autorisation est relue depuis Airtable à chaque
   // affichage plutôt que prise dans le jeton de session.
-  const profil = isDemoMode() ? null : await getCompteById(session.user.id);
+  const profil = await getCompteById(session.user.id);
 
   if (profil?.role !== "famille") {
     redirect("/");

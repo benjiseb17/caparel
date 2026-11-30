@@ -4,7 +4,6 @@ import Header from "@/components/charte/Header";
 import Icone from "@/components/charte/Icone";
 import { NAV_REFERENT } from "@/lib/navigation";
 import { getCompteById, getFamillesDuReferent } from "@/lib/airtable";
-import { isDemoMode, DEMO_INTERVENANT } from "@/lib/demo";
 import { formatHeures, formatDateFr, partsDateFr } from "@/lib/format";
 
 const MOIS_LABEL = new Intl.DateTimeFormat("fr-FR", {
@@ -33,22 +32,18 @@ export default async function FamillesPage() {
   // Autorisation relue depuis Airtable, comme pour le bloc Direction :
   // retirer le compte de la table Referents coupe l'accès sans attendre une
   // reconnexion.
-  const profil = isDemoMode()
-    ? DEMO_INTERVENANT
-    : await getCompteById(session.user.id);
+  const profil = await getCompteById(session.user.id);
 
   if (profil?.role !== "referent") {
     redirect("/");
   }
 
   const maintenant = new Date();
-  const familles = isDemoMode()
-    ? []
-    : await getFamillesDuReferent(
-        session.user.id,
-        maintenant,
-        profil.accesComplet
-      );
+  const familles = await getFamillesDuReferent(
+    session.user.id,
+    maintenant,
+    profil.accesComplet
+  );
 
   return (
     <div className="cp-root">

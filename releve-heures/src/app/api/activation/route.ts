@@ -1,17 +1,9 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { activerCompteIntervenant } from "@/lib/airtable";
-import { isDemoMode } from "@/lib/demo";
 import { LONGUEUR_MIN_MOT_DE_PASSE } from "@/lib/mot-de-passe";
 
 export async function POST(request: Request) {
-  if (isDemoMode()) {
-    return NextResponse.json(
-      { error: "Activation indisponible en mode demo" },
-      { status: 400 }
-    );
-  }
-
   const body = await request.json();
   const { email, motDePasse } = body as {
     email?: string;

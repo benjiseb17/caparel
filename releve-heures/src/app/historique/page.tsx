@@ -4,7 +4,6 @@ import Header from "@/components/charte/Header";
 import Icone from "@/components/charte/Icone";
 import { NAV_INTERVENANTE } from "@/lib/navigation";
 import { getCompteById, getRelevesByIntervenant } from "@/lib/airtable";
-import { isDemoMode, getDemoReleves } from "@/lib/demo";
 import { formatHeures, partsDateFr } from "@/lib/format";
 
 export default async function HistoriquePage() {
@@ -16,16 +15,11 @@ export default async function HistoriquePage() {
 
   // Réservé aux intervenantes : ni un référent ni une famille n'a de relevés.
   // L'autorisation est relue depuis Airtable à chaque affichage.
-  if (
-    !isDemoMode() &&
-    (await getCompteById(session.user.id))?.role !== "intervenante"
-  ) {
+  if ((await getCompteById(session.user.id))?.role !== "intervenante") {
     redirect("/");
   }
 
-  const releves = isDemoMode()
-    ? await getDemoReleves()
-    : await getRelevesByIntervenant(session.user.id);
+  const releves = await getRelevesByIntervenant(session.user.id);
 
   const total = releves.reduce((t, r) => t + r.heuresRealisees, 0);
 
