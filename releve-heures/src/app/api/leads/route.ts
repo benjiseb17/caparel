@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { creerLead } from "@/lib/airtable";
 import { corsHeaders } from "@/lib/cors";
+import { lireAttribution } from "@/lib/attribution";
 
 // Route publique (pas d'auth) appelée depuis le site vitrine statique, qui
 // ne peut pas garder de secret côté client. Le token Airtable reste ici,
@@ -17,6 +18,9 @@ export async function OPTIONS(request: Request) {
 export async function POST(request: Request) {
   const headers = corsHeaders(request.headers.get("origin"), METHODS);
   const body = await request.json().catch(() => null);
+  const attribution = lireAttribution(
+    (cle) => (body as Record<string, unknown> | null)?.[cle]
+  );
   const {
     nom,
     prenom,
@@ -72,6 +76,7 @@ export async function POST(request: Request) {
       besoins,
       creneaux,
       message: messageAvecFlag,
+      attribution,
     });
     return NextResponse.json({ ok: true }, { headers });
   } catch (error) {

@@ -2,6 +2,157 @@
 (function(){
   var API = "https://releve-heures-chi.vercel.app/api/";
 
+
+  /* ------------------------------------------------------------------
+     Origine des visiteurs : source, support, campagne, page d'entrée.
+     Conservée le temps de l'onglet (sessionStorage) uniquement pour être
+     jointe au formulaire envoyé, puis lue dans Airtable.
+     ------------------------------------------------------------------ */
+  var ATTR_KEY = 'cp_attr';
+  var MOTEURS = {google:'Google', bing:'Bing', duckduckgo:'DuckDuckGo', yahoo:'Yahoo', ecosia:'Ecosia', qwant:'Qwant'};
+  var RESEAUX = {facebook:'Facebook', fb:'Facebook', instagram:'Instagram', linkedin:'LinkedIn', lnkd:'LinkedIn', twitter:'X', 't.co':'X', x:'X', whatsapp:'WhatsApp', youtube:'YouTube', pinterest:'Pinterest', tiktok:'TikTok'};
+
+  function hoteSansWww(h){ return String(h || '').replace(/^www\./, ''); }
+
+  function classerReferrer(host){
+    var parts = host.split('.');
+    var nom = parts.length > 1 ? parts[parts.length - 2] : host;
+    if(MOTEURS[nom]) return {source: MOTEURS[nom], support: 'organic'};
+    var anyNom = parts.filter(function(p){ return RESEAUX[p]; })[0];
+    if(anyNom) return {source: RESEAUX[anyNom], support: 'social'};
+    if(RESEAUX[host]) return {source: RESEAUX[host], support: 'social'};
+    return {source: host, support: 'referral'};
+  }
+
+  function calculerAttribution(){
+    var p = new URLSearchParams(location.search);
+    var ref = document.referrer || '';
+    var refHost = '';
+    try {
+      if(ref){
+        var h = hoteSansWww(new URL(ref).hostname);
+        if(h && h !== hoteSansWww(location.hostname)) refHost = h;
+      }
+    } catch(e) {}
+    var a = {source: '', support: '', campagne: '', pageEntree: location.pathname, referrer: refHost ? ref.slice(0, 200) : ''};
+    var utmSource = p.get('utm_source'), utmMedium = p.get('utm_medium'), utmCampaign = p.get('utm_campaign');
+    if(utmSource || utmMedium || utmCampaign){
+      a.source = utmSource || (refHost ? classerReferrer(refHost).source : 'Direct');
+      a.support = utmMedium || 'inconnu';
+      a.campagne = utmCampaign || '';
+    } else if(p.get('gclid')){
+      a.source = 'Google'; a.support = 'cpc';
+    } else if(refHost){
+      var c = classerReferrer(refHost);
+      a.source = c.source; a.support = c.support;
+    } else {
+      a.source = 'Direct'; a.support = 'none';
+    }
+    return a;
+  }
+
+  function attributionCourante(){
+    var a = null;
+    try { a = JSON.parse(sessionStorage.getItem(ATTR_KEY) || 'null'); } catch(e) {}
+    if(!a){
+      a = calculerAttribution();
+      try { sessionStorage.setItem(ATTR_KEY, JSON.stringify(a)); } catch(e) {}
+    }
+    return a;
+  }
+  attributionCourante(); // fixée dès la première page vue de la session
+
+  function champsAttribution(){
+    var a = attributionCourante();
+    return {
+      source: a.source, support: a.support, campagne: a.campagne,
+      pageEntree: a.pageEntree, referrer: a.referrer, pageFormulaire: location.pathname
+    };
+  }
+
+  /* ------------------------------------------------------------------
+     Mesure d'audience (Google Analytics 4), activée seulement si un
+     identifiant est défini sur la page ET après accord du visiteur.
+     ------------------------------------------------------------------ */
+  var GA_ID = window.CP_GA_ID || '';
+  var META_ID = window.CP_META_PIXEL || '';
+  var CONSENT_KEY = 'cp_consent';
+
+  function lireConsentement(){
+    try { return localStorage.getItem(CONSENT_KEY); } catch(e) { return null; }
+  }
+
+  function chargerGA(){
+    if(!GA_ID || window.__cpGaLoaded) return;
+    window.__cpGaLoaded = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function(){ window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID, {anonymize_ip: true});
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
+    document.head.appendChild(s);
+  }
+
+  function chargerMeta(){
+    if(!META_ID || window.__cpMetaLoaded) return;
+    window.__cpMetaLoaded = true;
+    (function(f,b,e,v,n,t,s){
+      if(f.fbq) return; n = f.fbq = function(){ n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      if(!f._fbq) f._fbq = n; n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+      t = b.createElement(e); t.async = true; t.src = v;
+      s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+    })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init', META_ID);
+    window.fbq('track', 'PageView');
+  }
+
+  function chargerOutils(){ chargerGA(); chargerMeta(); }
+
+  function evenement(nom, params){
+    if(typeof window.gtag === 'function') window.gtag('event', nom, params || {});
+    if(typeof window.fbq === 'function'){
+      if(nom === 'generate_lead'){
+        window.fbq('track', params && params.form_name === 'candidature' ? 'SubmitApplication' : 'Lead');
+      } else if(nom === 'click_phone'){
+        window.fbq('track', 'Contact');
+      }
+    }
+  }
+
+  function afficherBandeau(){
+    var ancien = document.getElementById('cpConsent');
+    if(ancien) ancien.remove();
+    var b = document.createElement('div');
+    b.id = 'cpConsent';
+    b.className = 'consent';
+    b.setAttribute('role', 'dialog');
+    b.setAttribute('aria-label', 'Cookies');
+    b.innerHTML = '<p>Nous utilisons des outils de mesure d’audience et de publicité (Google Analytics, Meta) pour comprendre d’où viennent nos visiteurs et améliorer le site. Ils déposent des cookies uniquement si vous acceptez. <a href="/confidentialite">En savoir plus</a></p>' +
+      '<div class="consent-actions"><button type="button" class="btn btn-outline" data-choix="denied">Refuser</button><button type="button" class="btn btn-primary" data-choix="granted">Accepter</button></div>';
+    b.addEventListener('click', function(e){
+      var choix = e.target && e.target.getAttribute && e.target.getAttribute('data-choix');
+      if(!choix) return;
+      try { localStorage.setItem(CONSENT_KEY, choix); } catch(err) {}
+      b.remove();
+      if(choix === 'granted') chargerOutils();
+    });
+    document.body.appendChild(b);
+  }
+
+  if(GA_ID || META_ID){
+    var consent = lireConsentement();
+    if(consent === 'granted') chargerOutils();
+    else if(!consent) afficherBandeau();
+    document.addEventListener('click', function(e){
+      var t = e.target && e.target.closest ? e.target.closest('[data-cookies], a[href^="tel:"]') : null;
+      if(!t) return;
+      if(t.hasAttribute('data-cookies')){ e.preventDefault(); afficherBandeau(); return; }
+      evenement('click_phone', {page_path: location.pathname});
+    });
+  }
+
   /* Menu mobile */
   var toggle = document.getElementById('navToggle');
   var links = document.getElementById('navLinks');
@@ -102,6 +253,7 @@
           return res.json();
         })
         .then(function(data){
+          evenement('generate_lead', {form_name: formId === 'contactForm' ? 'demande' : 'candidature', lead_source: attributionCourante().source, page_path: location.pathname});
           form.reset();
           resetFiles(form);
           if(data && data.piecesJointes === false){
@@ -172,7 +324,7 @@
   }
 
   wire('contactForm', 'leads', function(f){
-    return {
+    var payload = {
       nom: f.nom.value,
       prenom: f.prenom.value,
       telephone: f.tel.value,
@@ -185,6 +337,9 @@
       message: f.message.value,
       hp_check_7f2a: f.hp_check_7f2a.value
     };
+    var attr = champsAttribution();
+    Object.keys(attr).forEach(function(k){ payload[k] = attr[k]; });
+    return payload;
   }, "Merci ! Votre demande a bien été envoyée. Nous vous recontactons sous 24 à 48h ouvrées.");
 
   // Candidature : la question sur le titre de séjour n'apparaît que si la
@@ -232,6 +387,8 @@
     checked(f, 'disponibilites').forEach(function(d){ fd.append('disponibilites', d); });
     fd.append('message', f.message.value);
     fd.append('hp_check_7f2a', f.hp_check_7f2a.value);
+    var attr = champsAttribution();
+    Object.keys(attr).forEach(function(k){ fd.append(k, attr[k]); });
 
     var photo = fichierCandidature(f, 'photo');
     var cv = fichierCandidature(f, 'cv');

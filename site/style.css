@@ -428,3 +428,23 @@ footer ul li a:hover{color:#fff;text-decoration:underline;}
 .sejour-block{margin-bottom:0;}
 .sejour-block[hidden],.form-row[hidden]{display:none;}
 .sejour-block .form-row.full:first-child{margin-top:0;}
+
+/* Pages texte (mentions légales, confidentialité) */
+.texte-legal h2{font-size:1.25rem;margin:30px 0 10px;}
+.texte-legal p,.texte-legal li{color:var(--ink);font-size:.98rem;margin-bottom:10px;}
+.texte-legal ul{list-style:disc;padding-left:22px;margin-bottom:10px;}
+.texte-legal a{color:var(--teal-ink);font-weight:600;text-decoration:underline;}
+.texte-legal a.btn{text-decoration:none;color:#fff;}
+.texte-legal a.btn-outline{color:var(--navy);}
+.savoir{list-style:disc;padding-left:20px;margin-bottom:6px;}
+.savoir li{color:var(--muted);margin-bottom:8px;font-size:.95rem;}
+.local h3{font-size:1.1rem;margin:20px 0 8px;}
+footer .footer-bottom a{text-decoration:underline;}
+
+/* Bandeau de consentement (cookies de mesure d'audience) */
+.consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:80;max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);box-shadow:0 20px 50px -20px rgba(14,42,82,.5);padding:18px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+.consent p{flex:1 1 320px;font-size:.88rem;color:var(--ink);margin:0;}
+.consent a{color:var(--teal-ink);font-weight:600;text-decoration:underline;}
+.consent-actions{display:flex;gap:10px;}
+.consent-actions .btn{padding:10px 20px;font-size:.88rem;}
+@media (max-width:900px){.consent{bottom:84px;}}

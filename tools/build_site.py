@@ -15,6 +15,12 @@ TEL = "06 64 26 93 03"
 TEL_HREF = "tel:0664269303"
 MAIL = "contact@caparel.fr"
 LASTMOD = datetime.date.today().isoformat()  # date de génération
+# Identifiant Google Analytics 4 (format G-XXXXXXXXXX). Tant qu'il est vide, aucun
+# outil de mesure ni bandeau de cookies n'est ajouté au site.
+GA_ID = ""
+# Identifiant du Meta Pixel (Facebook / Instagram), uniquement des chiffres. Vide = désactivé.
+META_PIXEL_ID = ""
+MAPS_URL = "https://maps.google.com/?cid=12363341371844099198"  # fiche Google Business Profile
 
 CP_SECTION = open(os.path.join(ROOT, "tools", "cp_section.html"), encoding="utf-8").read()
 SPRITE = open(os.path.join(ROOT, "tools", "sprite.svg"), encoding="utf-8").read()
@@ -116,6 +122,12 @@ def head(title, desc, path, jsonld=None, preload_hero=False, cp=False, noindex=F
     ld = ""
     for block in jsonld or []:
         ld += '<script type="application/ld+json">' + json.dumps(block, ensure_ascii=False) + "</script>\n"
+    ga = ""
+    if GA_ID:
+        ga += f'<script>window.CP_GA_ID="{GA_ID}";</script>\n'
+    if META_PIXEL_ID:
+        ga += f'<script>window.CP_META_PIXEL="{META_PIXEL_ID}";</script>\n'
+
     robots = '<meta name="robots" content="noindex, nofollow">\n' if noindex else ""
     fonts = "Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700"
     cp_css = ""
@@ -138,6 +150,12 @@ def head(title, desc, path, jsonld=None, preload_hero=False, cp=False, noindex=F
 <meta property="og:description" content="{escape(desc, quote=True)}">
 <meta property="og:url" content="{BASE}{path}">
 <meta property="og:image" content="{BASE}/images/hero.jpg">
+<meta property="og:image:width" content="1385">
+<meta property="og:image:height" content="1136">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{escape(title, quote=True)}">
+<meta name="twitter:description" content="{escape(desc, quote=True)}">
+<meta name="theme-color" content="#0e2a52">
 <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="/icon-512.png" sizes="512x512" type="image/png">
@@ -145,7 +163,7 @@ def head(title, desc, path, jsonld=None, preload_hero=False, cp=False, noindex=F
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family={fonts}&display=swap" rel="stylesheet">
-{pre}<link rel="stylesheet" href="/style.css">
+{ga}{pre}<link rel="stylesheet" href="/style.css">
 {cp_css}
 {ld}</head>
 <body>
@@ -195,6 +213,7 @@ def header(active):
 
 
 def footer():
+    cookies_link = ' · <a href="#" data-cookies>Gérer les cookies</a>' if (GA_ID or META_PIXEL_ID) else ""
     villes = "\n".join(
         f'          <li><a href="/aide-a-domicile/{c[0]}/">Aide à domicile à {c[1]}</a></li>' for c in CITIES
     )
@@ -237,7 +256,7 @@ def footer():
     </div>
     <div class="footer-bottom">
       <span>© 2026 Caparel SAS — SIREN 992 659 839 — RCS Nanterre</span>
-      <span>Aide à domicile aux personnes âgées · Mode mandataire</span>
+      <span><a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a>{cookies_link}</span>
     </div>
   </div>
 </footer>
@@ -366,6 +385,9 @@ def business_ld():
         "image": BASE + "/images/hero.jpg",
         "telephone": "+33664269303",
         "email": MAIL,
+        "hasMap": MAPS_URL,
+        "sameAs": [MAPS_URL],
+        "priceRange": "28,70 € - 32,70 € / heure",
         "address": {
             "@type": "PostalAddress",
             "streetAddress": "6 rue Beffroy",
@@ -420,6 +442,29 @@ def cta_band(title, text, btn_label="Demander un devis gratuit", href="/#contact
 # --------------------------------------------------------------------------
 # Pages
 # --------------------------------------------------------------------------
+# Établissements de santé de la commune (faits vérifiables) : contenu propre à chaque page.
+SANTE = {
+    "neuilly-sur-seine": "l'Hôpital américain de Paris",
+    "levallois-perret": "l'Hôpital Franco-Britannique (Fondation Cognacq-Jay)",
+    "clichy": "l'hôpital Beaujon (AP-HP)",
+    "boulogne-billancourt": "l'hôpital Ambroise-Paré (AP-HP)",
+    "issy-les-moulineaux": "l'hôpital Corentin-Celton (AP-HP)",
+    "suresnes": "l'hôpital Foch",
+}
+
+
+def savoir_html(slug, nom):
+    """Rubrique « À savoir à {ville} » : aides locales et établissement de santé."""
+    if slug == "paris":
+        aides = "Pour l'APA, rapprochez-vous de la Ville de Paris (qui fait aussi office de département) ; pour les aides locales, du Centre d'action sociale de la Ville de Paris (CASVP) de votre arrondissement."
+    else:
+        aides = f"Pour l'APA, rapprochez-vous du Département des Hauts-de-Seine ; pour les aides locales, du CCAS (centre communal d'action sociale) de {nom}. Caparel vous aide à articuler ces aides avec le crédit d'impôt."
+    lignes = [f"<li>{aides}</li>"]
+    if slug in SANTE:
+        lignes.append(f"<li>Établissement de santé de la commune : {SANTE[slug]}. Nos auxiliaires de vie peuvent vous accompagner à vos rendez-vous médicaux.</li>")
+    return "<h3>À savoir à " + nom + '</h3>\n      <ul class="savoir">' + "".join(lignes) + "</ul>"
+
+
 def hero_block(c=None):
     if c:
         titre = f'<span class="mint">Aide à domicile</span><br>à {c["nom"]}'
@@ -429,11 +474,14 @@ def hero_block(c=None):
         titre = 'Vivre chez soi, entouré des <span class="mint">bonnes personnes.</span>'
         lead = "Caparel est un service mandataire d'aide à domicile pour les personnes âgées, à Paris et en Île-de-France : aide à la personne, entretien, accompagnement et démarches administratives."
         eyebrow = "Aide à domicile · Paris &amp; Île-de-France"
+    if c:
+        h1_html = f'<span class="hero2-eyebrow">{eyebrow}</span>\n      <h1>{titre}</h1>'
+    else:
+        h1_html = f'<h1><span class="hero2-eyebrow">{eyebrow}</span>{titre}</h1>'
     return f"""<section class="hero2" id="top">
   <div class="container hero2-in">
     <div class="hero2-text">
-      <span class="hero2-eyebrow">{eyebrow}</span>
-      <h1>{titre}</h1>
+      {h1_html}
       <p class="lead">{lead}</p>
     </div>
     <div class="hero2-badge"><span class="big">50<small>%</small></span><span>d'avance immédiate<br>de crédit d'impôt</span></div>
@@ -463,6 +511,7 @@ def local_block(c):
       <h2>Votre aide à domicile à {c["nom"]}</h2>
       <p>{c["local"]}</p>
       <p>Nous fonctionnons en <b>mode mandataire</b> : vous restez l'employeur de votre auxiliaire de vie et choisissez qui intervient chez vous, tandis que Caparel s'occupe des démarches administratives (contrat, bulletins de salaire, déclarations CESU).</p>
+      {c["savoir"]}
       <p class="near-label">Aide à domicile dans les communes voisines :</p>
       <div class="near">{c["near"]}</div>
     </div>
@@ -547,8 +596,8 @@ def home_page(c=None):
         bottom = bottom_sections(cities_exclude, faq_title, faq_entries)
         contact_top, contact_bottom = "", contact_section(form_ville, form_cp)
     else:
-        desc = "Caparel, service mandataire d'aide à domicile pour personnes âgées à Neuilly-sur-Seine et dans les Hauts-de-Seine. Aide à la personne, entretien, accompagnement, 24h/24 et 7j/7. Crédit d'impôt 50 %."
-        h = head("Caparel — Aide à domicile aux personnes âgées à Neuilly-sur-Seine", desc, "/",
+        desc = "Aide à domicile pour personnes âgées à Paris et en Île-de-France. Service mandataire, crédit d'impôt 50 %, dès 4 h par semaine, 24h/24. Devis gratuit."
+        h = head("Aide à domicile personnes âgées Paris & Île-de-France | Caparel", desc, "/",
                  [business_ld(), faq_jsonld(FAQ[:6])], preload_hero=True, cp=True)
         h += header("home")
         faq_entries = FAQ[:6]
@@ -1213,7 +1262,7 @@ def city_pages():
             "slug": slug, "nom": nom, "path": path, "title": title, "desc": desc, "ld": ld,
             "intro": intro, "local": local, "near": near, "cp_label": cp_label,
             "dept_label": dept_label, "local_faq": local_faq,
-            "form_ville": nom, "form_cp": "" if paris else cp,
+            "form_ville": nom, "form_cp": "" if paris else cp, "savoir": savoir_html(slug, nom),
         })
     return pages
 
@@ -1264,6 +1313,102 @@ def page_candidature():
     return h
 
 
+def page_texte(path, title, desc, h1, corps, noindex=False):
+    h = head(title, desc, path, noindex=noindex)
+    h += header("")
+    h += f"""
+<section class="page-hero">
+  <div class="container">
+    <h1>{h1}</h1>
+  </div>
+</section>
+
+<section style="padding-top:32px">
+  <div class="container" style="max-width:820px">
+    <div class="texte-legal">
+{corps}
+    </div>
+  </div>
+</section>
+"""
+    h += footer()
+    return h
+
+
+def page_mentions():
+    corps = f"""      <h2>Éditeur du site</h2>
+      <p><b>CAPAREL</b>, société par actions simplifiée au capital de 100 €, immatriculée au RCS de Nanterre sous le numéro SIREN 992 659 839.<br>
+      Siège social : 6 rue Beffroy, 92200 Neuilly-sur-Seine.<br>
+      Téléphone : <a href="{TEL_HREF}">{TEL}</a> — Email : <a href="mailto:{MAIL}">{MAIL}</a><br>
+      Directeur de la publication : le représentant légal de CAPAREL SAS.</p>
+
+      <h2>Hébergement</h2>
+      <p>Le site est hébergé par GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Le traitement des formulaires est assuré par une interface hébergée par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis, et les données sont enregistrées dans Airtable.</p>
+
+      <h2>Propriété intellectuelle</h2>
+      <p>Les textes, images, logos et éléments graphiques de ce site sont la propriété de CAPAREL ou utilisés avec l'autorisation de leurs titulaires. Toute reproduction sans autorisation écrite est interdite. Le logo « Services à la personne » appartient à l'État.</p>
+
+      <h2>Responsabilité</h2>
+      <p>CAPAREL s'efforce de fournir des informations exactes et à jour, mais ne peut garantir l'absence d'erreur. Les tarifs, les montants de crédit d'impôt et les délais indiqués sont donnés à titre d'information et peuvent évoluer ; seul le devis écrit fait foi.</p>
+
+      <h2>Données personnelles</h2>
+      <p>Le traitement de vos données personnelles est décrit dans la <a href="/confidentialite">politique de confidentialité</a>.</p>"""
+    return page_texte("/mentions-legales", "Mentions légales | Caparel",
+                      "Mentions légales du site caparel.fr : éditeur, hébergement et propriété intellectuelle.",
+                      "Mentions légales", corps)
+
+
+def page_confidentialite():
+    mesure = ""
+    if GA_ID or META_PIXEL_ID:
+        outils = []
+        if GA_ID:
+            outils.append("Google Analytics pour connaître le nombre de visiteurs, les pages consultées et la provenance des visites (moteur de recherche, réseau social, lien…)")
+        if META_PIXEL_ID:
+            outils.append("le Meta Pixel (Facebook et Instagram) pour mesurer les résultats de nos publicités et vous proposer, le cas échéant, nos publicités sur ces réseaux")
+        mesure = f"""      <h2>Mesure d'audience, publicité et cookies</h2>
+      <p>Avec votre accord uniquement, nous utilisons : {" ; ".join(outils)}. Ces outils déposent des cookies, conservés au maximum 13 mois. Vous pouvez refuser, ou modifier votre choix à tout moment avec le lien « Gérer les cookies » en bas de page. Sans accord, aucun cookie de mesure ni de publicité n'est déposé.</p>
+"""
+    corps = f"""      <p>CAPAREL SAS (SIREN 992 659 839, 6 rue Beffroy, 92200 Neuilly-sur-Seine) est responsable du traitement des données collectées sur ce site, conformément au Règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés.</p>
+
+      <h2>Quelles données collectons-nous ?</h2>
+      <ul>
+        <li><b>Formulaire de demande de renseignements :</b> nom, prénom, téléphone, email, adresse, besoins, créneaux de rappel et message.</li>
+        <li><b>Formulaire de candidature :</b> identité et coordonnées, adresse, nationalité, situation au regard du droit de travailler en France, diplôme, expérience, disponibilités, photo et CV.</li>
+        <li><b>Origine de la visite :</b> au moment de l'envoi d'un formulaire, nous enregistrons la provenance (par exemple « Google », « Facebook » ou une campagne), la page d'arrivée et la page du formulaire. Ces informations sont gardées le temps de votre navigation, dans votre navigateur, uniquement pour être jointes à votre formulaire.</li>
+      </ul>
+
+      <h2>Pourquoi et sur quelle base légale ?</h2>
+      <ul>
+        <li>Répondre à votre demande et établir un devis : mesures précontractuelles prises à votre demande.</li>
+        <li>Étudier votre candidature : mesures précontractuelles et intérêt légitime de CAPAREL à recruter.</li>
+        <li>Connaître l'efficacité de nos actions de communication : intérêt légitime (origine des formulaires) et votre consentement (mesure d'audience avec cookies).</li>
+      </ul>
+
+{mesure}      <h2>Qui reçoit vos données ?</h2>
+      <p>Les équipes de CAPAREL et nos prestataires techniques : Airtable (enregistrement des demandes et candidatures), Vercel (interface de traitement des formulaires), GitHub (hébergement du site){" et, si vous l'acceptez, Google et Meta (mesure d'audience et publicité)" if (GA_ID or META_PIXEL_ID) else ""}. Vos données ne sont pas vendues. Dans le cadre d'une candidature, votre profil peut être présenté à un particulier-employeur dans le cadre de la mise en relation.</p>
+
+      <h2>Combien de temps les conservons-nous ?</h2>
+      <ul>
+        <li>Demandes de renseignements : 3 ans après notre dernier contact, sauf si vous devenez client (conservation selon nos obligations légales).</li>
+        <li>Candidatures non retenues : 2 ans maximum après le dernier contact, sauf demande de suppression de votre part.</li>
+      </ul>
+
+      <h2>Quels sont vos droits ?</h2>
+      <p>Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité de vos données, ainsi que du droit de retirer votre consentement à tout moment. Pour les exercer, écrivez à <a href="mailto:{MAIL}">{MAIL}</a> ou par courrier à notre siège. Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" rel="noopener">www.cnil.fr</a>).</p>"""
+    return page_texte("/confidentialite", "Politique de confidentialité | Caparel",
+                      "Politique de confidentialité de caparel.fr : données collectées, finalités, durées de conservation et droits.",
+                      "Politique de confidentialité", corps)
+
+
+def page_404():
+    corps = f"""      <p>Cette page n'existe pas ou a été déplacée.</p>
+      <p><a href="/" class="btn btn-primary">Retour à l'accueil</a>
+      <a href="/aide-a-domicile/" class="btn btn-outline" style="margin-left:8px">Nos villes</a></p>
+      <p>Besoin d'aide ? Appelez le <a href="{TEL_HREF}"><b>{TEL}</b></a>.</p>"""
+    return page_texte("/404", "Page introuvable | Caparel", "Page introuvable.", "Page introuvable", corps, noindex=True)
+
+
 def page_villes_hub():
     desc = "Caparel intervient à Neuilly-sur-Seine, Paris, Levallois-Perret, Boulogne-Billancourt, Courbevoie, Puteaux, Suresnes, Clichy, Issy-les-Moulineaux et Saint-Cloud. Trouvez votre aide à domicile."
     h = head("Aide à domicile en Hauts-de-Seine et à Paris — nos villes | Caparel", desc, "/aide-a-domicile/",
@@ -1310,6 +1455,9 @@ def main():
         "/recrutement.html": page_recrutement(),
         "/demande.html": page_demande(),
         "/candidature.html": page_candidature(),
+        "/mentions-legales.html": page_mentions(),
+        "/confidentialite.html": page_confidentialite(),
+        "/404.html": page_404(),
         "/aide-a-domicile/": page_villes_hub(),
     }
     pages.update(city_pages())

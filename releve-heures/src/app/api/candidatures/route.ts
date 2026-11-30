@@ -4,6 +4,7 @@ import {
   creerCandidature,
 } from "@/lib/airtable";
 import { corsHeaders } from "@/lib/cors";
+import { lireAttribution } from "@/lib/attribution";
 
 // Route publique (pas d'auth) appelée depuis la page Recrutement du site
 // vitrine statique. Le token Airtable reste ici, côté serveur.
@@ -110,6 +111,9 @@ export async function POST(request: Request) {
     champs = ((await request.json().catch(() => null)) || {}) as Record<string, unknown>;
   }
 
+  const attribution = lireAttribution((cle) =>
+    formData ? formData.get(cle) : champs[cle]
+  );
   const {
     nom,
     prenom,
@@ -218,6 +222,7 @@ export async function POST(request: Request) {
       experience,
       disponibilites,
       message: messageAvecFlag,
+      attribution,
     });
   } catch (error) {
     console.error("Erreur lors de la creation de la candidature:", error);

@@ -1,5 +1,6 @@
 import Airtable from "airtable";
 import { formatDateFr } from "@/lib/format";
+import { champsAttribution, type Attribution } from "@/lib/attribution";
 
 // Connexion Airtable initialisée à la demande (pas au chargement du module),
 // pour ne pas planter le build/le mode démo quand ces variables ne sont pas
@@ -332,6 +333,7 @@ export type NouveauLead = {
   besoins?: string[];
   creneaux?: string[];
   message?: string;
+  attribution?: Attribution;
 };
 
 export async function creerLead(lead: NouveauLead) {
@@ -346,6 +348,7 @@ export async function creerLead(lead: NouveauLead) {
     Besoins: lead.besoins || [],
     Créneaux: lead.creneaux || [],
     Message: lead.message || "",
+    ...champsAttribution(lead.attribution || {}),
   });
 
   return record.id;
@@ -365,6 +368,7 @@ export type NouvelleCandidature = {
   experience?: string;
   disponibilites?: string[];
   message?: string;
+  attribution?: Attribution;
 };
 
 // Champ « Disposez-vous d'un titre de séjour valide… » (nom très long : on
@@ -387,6 +391,7 @@ export async function creerCandidature(candidature: NouvelleCandidature) {
     Disponibilités: candidature.disponibilites || [],
     Message: candidature.message || "",
     Statut: "Nouvelle",
+    ...champsAttribution(candidature.attribution || {}),
   });
 
   return record.id;
