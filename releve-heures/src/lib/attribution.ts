@@ -32,14 +32,19 @@ export function lireAttribution(
   return resultat;
 }
 
-// Noms des colonnes Airtable (identiques dans les tables Leads et Candidatures).
+// Une seule colonne Airtable « Source » (tables Leads et Candidatures), lisible d'un coup d'œil :
+//   « Google Ads — arrivée : /aide-a-domicile/paris/ »
+//   « newsletter (email, nov) — arrivée : /faq »
 export function champsAttribution(a: Attribution) {
+  const source = a.source || "Direct";
+  const details = [a.support && a.support !== "none" ? a.support : "", a.campagne]
+    .filter(Boolean)
+    .join(", ");
+  // Pour Google Ads, Meta et les sites référents, le libellé se suffit à lui-même ;
+  // le support et la campagne ne sont ajoutés que s'ils viennent d'un lien UTM.
+  const avecDetails = a.campagne || (a.support && !["cpc", "social", "organic", "referral", "none"].includes(a.support));
+  const libelle = avecDetails && details ? `${source} (${details})` : source;
   return {
-    Source: a.source || "",
-    Support: a.support || "",
-    Campagne: a.campagne || "",
-    "Page d'entrée": a.pageEntree || "",
-    "Page du formulaire": a.pageFormulaire || "",
-    Referrer: a.referrer || "",
+    Source: a.pageEntree ? `${libelle} — arrivée : ${a.pageEntree}` : libelle,
   };
 }
