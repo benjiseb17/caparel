@@ -9,19 +9,17 @@
      jointe au formulaire envoyé, puis lue dans Airtable.
      ------------------------------------------------------------------ */
   var ATTR_KEY = 'cp_attr';
-  var MOTEURS = {google:'Google', bing:'Bing', duckduckgo:'DuckDuckGo', yahoo:'Yahoo', ecosia:'Ecosia', qwant:'Qwant'};
-  var RESEAUX = {facebook:'Facebook', fb:'Facebook', instagram:'Instagram', linkedin:'LinkedIn', lnkd:'LinkedIn', twitter:'X', 't.co':'X', x:'X', whatsapp:'WhatsApp', youtube:'YouTube', pinterest:'Pinterest', tiktok:'TikTok'};
-
   function hoteSansWww(h){ return String(h || '').replace(/^www\./, ''); }
 
+  // Nom du site d'origine, d'après son adresse (« Google (naturel) », « Bing »…)
   function classerReferrer(host){
-    var parts = host.split('.');
-    var nom = parts.length > 1 ? parts[parts.length - 2] : host;
-    if(MOTEURS[nom]) return {source: MOTEURS[nom], support: 'organic'};
-    var anyNom = parts.filter(function(p){ return RESEAUX[p]; })[0];
-    if(anyNom) return {source: RESEAUX[anyNom], support: 'social'};
-    if(RESEAUX[host]) return {source: RESEAUX[host], support: 'social'};
-    return {source: host, support: 'referral'};
+    var nom = host.split('.');
+    nom = nom.length > 1 ? nom[nom.length - 2] : host;
+    if(nom === 'google') return {source: 'Google (naturel)', support: 'organic'};
+    if(nom === 'bing') return {source: 'Bing', support: 'organic'};
+    if(nom === 'facebook' || nom === 'instagram' || nom === 'fb' || nom === 'messenger' || host === 'fb.me' || host === 'l.instagram.com')
+      return {source: 'Meta (naturel)', support: 'social'};
+    return {source: 'Lien externe (' + host + ')', support: 'referral'};
   }
 
   function calculerAttribution(){
@@ -34,14 +32,15 @@
         if(h && h !== hoteSansWww(location.hostname)) refHost = h;
       }
     } catch(e) {}
-    var a = {source: '', support: '', campagne: '', pageEntree: location.pathname, referrer: refHost ? ref.slice(0, 200) : ''};
-    var utmSource = p.get('utm_source'), utmMedium = p.get('utm_medium'), utmCampaign = p.get('utm_campaign');
-    if(utmSource || utmMedium || utmCampaign){
+    var a = {source: '', support: '', campagne: p.get('utm_campaign') || '', pageEntree: location.pathname, referrer: refHost ? ref.slice(0, 200) : ''};
+    var utmSource = p.get('utm_source'), utmMedium = p.get('utm_medium');
+    if(p.get('gclid') || p.get('gbraid') || p.get('wbraid')){
+      a.source = 'Google Ads'; a.support = utmMedium || 'cpc';
+    } else if(p.get('fbclid')){
+      a.source = 'Meta (Facebook/Instagram)'; a.support = utmMedium || 'social';
+    } else if(utmSource || utmMedium || a.campagne){
       a.source = utmSource || (refHost ? classerReferrer(refHost).source : 'Direct');
       a.support = utmMedium || 'inconnu';
-      a.campagne = utmCampaign || '';
-    } else if(p.get('gclid')){
-      a.source = 'Google'; a.support = 'cpc';
     } else if(refHost){
       var c = classerReferrer(refHost);
       a.source = c.source; a.support = c.support;
