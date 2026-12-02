@@ -12,7 +12,20 @@
   function hoteSansWww(h){ return String(h || '').replace(/^www\./, ''); }
 
   // Nom du site d'origine, d'après son adresse (« Google (naturel) », « Bing »…)
+  // Assistants IA : ChatGPT ajoute utm_source=chatgpt.com à ses liens ; les autres arrivent en référent.
+  function libelleIA(texte){
+    var t = String(texte || '').toLowerCase();
+    if(t.indexOf('chatgpt') > -1 || t.indexOf('openai') > -1) return 'ChatGPT';
+    if(t.indexOf('perplexity') > -1) return 'Perplexity';
+    if(t.indexOf('gemini') > -1) return 'Gemini';
+    if(t.indexOf('copilot') > -1) return 'Copilot';
+    if(t.indexOf('claude') > -1) return 'Claude';
+    return '';
+  }
+
   function classerReferrer(host){
+    var ia = libelleIA(host);
+    if(ia) return {source: ia, support: 'referral'};
     var nom = host.split('.');
     nom = nom.length > 1 ? nom[nom.length - 2] : host;
     if(nom === 'google') return {source: 'Google (naturel)', support: 'organic'};
@@ -39,8 +52,8 @@
     } else if(p.get('fbclid')){
       a.source = 'Meta (Facebook/Instagram)'; a.support = utmMedium || 'social';
     } else if(utmSource || utmMedium || a.campagne){
-      a.source = utmSource || (refHost ? classerReferrer(refHost).source : 'Direct');
-      a.support = utmMedium || 'inconnu';
+      a.source = libelleIA(utmSource) || utmSource || (refHost ? classerReferrer(refHost).source : 'Direct');
+      a.support = utmMedium || (libelleIA(utmSource) ? 'referral' : 'inconnu');
     } else if(refHost){
       var c = classerReferrer(refHost);
       a.source = c.source; a.support = c.support;
