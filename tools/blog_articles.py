@@ -1,6 +1,6 @@
 # Articles du blog Caparel. Chaque article : slug, titre, description (méta),
 # introduction, corps (HTML) et articles liés. Les informations fiscales et tarifaires
-# viennent du livret d'accueil Caparel (tarifs au 1er septembre 2026).
+# viennent du livret d'accueil Caparel et de la grille tarifaire en vigueur.
 DATE = "2026-11-30"
 
 ARTICLES = [
@@ -15,7 +15,7 @@ ARTICLES = [
 <p>En application de l'article 199 sexdecies du Code général des impôts, les dépenses engagées pour l'emploi d'un salarié à domicile ouvrent droit à un <b>crédit d'impôt égal à 50 % des sommes versées</b>. Concrètement, si vous dépensez 1 000 € dans l'année, vous récupérez 500 €.</p>
 
 <h2>Quel est le plafond ?</h2>
-<p>Les dépenses sont prises en compte dans la limite de <b>12 000 € par an et par foyer</b>, soit un crédit d'impôt maximal de 6 000 €. Ce plafond est majoré de 1 500 € par enfant à charge, par membre du foyer âgé de plus de 65 ans ou par ascendant âgé de plus de 65 ans, dans la limite de 15 000 €.</p>
+<p>Les dépenses sont prises en compte dans la limite de <b>12 000 € par an et par foyer</b>, soit un crédit d'impôt maximal de 6 000 €. Ce plafond est majoré de 1 500 € par enfant à charge, par membre du foyer âgé de plus de 65 ans ou par ascendant âgé de plus de 65 ans, dans la limite de 15 000 € (20 000 € dans certaines situations, notamment en cas d'invalidité).</p>
 
 <h2>Un crédit d'impôt remboursable : même sans impôt à payer</h2>
 <p>C'est l'avantage principal : <b>ce crédit est remboursable</b>. Même si vous n'êtes pas imposable, ou si le crédit dépasse le montant de votre impôt, vous recevez la différence en remboursement. Une personne non imposable bénéficie donc, elle aussi, des 50 %.</p>
@@ -31,7 +31,7 @@ ARTICLES = [
 </ul>
 
 <h2>Un exemple chiffré avec Caparel</h2>
-<p>Avec le tarif de la tranche A (jusqu'à 25 h par semaine), l'heure d'aide à domicile coûte 32,70 € TTC. Après crédit d'impôt de 50 %, le <b>coût réel est de 16,35 € de l'heure</b>. Retrouvez tous les chiffres sur la page <a href="/tarifs">Nos tarifs</a>.</p>
+<p>Avec le tarif de la tranche A (jusqu'à 25 h par semaine), l'heure d'aide à domicile coûte 35,50 € TTC en semaine. Après crédit d'impôt de 50 %, le <b>coût réel est de 17,75 € de l'heure</b>. Retrouvez tous les chiffres sur la page <a href="/tarifs">Nos tarifs</a>.</p>
 
 <p class="note-article">Les règles fiscales peuvent évoluer : vérifiez toujours les informations sur impots.gouv.fr. Pour toute question sur votre situation, notre équipe vous accompagne.</p>
 """,
@@ -144,7 +144,7 @@ ARTICLES = [
 <p>L'attestation fiscale remise chaque année par Caparel précise le montant net qui vous incombe.</p>
 
 <h2>Combien ça coûte réellement ?</h2>
-<p>À titre d'exemple, chez Caparel, une heure d'aide à domicile coûte entre 28,70 € et 32,70 € TTC selon le nombre d'heures par semaine. Après crédit d'impôt de 50 %, le coût réel est compris entre 14,35 € et 16,35 € de l'heure. Les forfaits de nuit ou de 24 h suivent la même logique. Consultez la grille complète sur <a href="/tarifs">Nos tarifs</a>.</p>
+<p>À titre d'exemple, chez Caparel, une heure d'aide à domicile coûte entre 33,00 € et 35,50 € TTC en semaine selon le nombre d'heures par semaine. Après crédit d'impôt de 50 %, le coût réel est compris entre 16,50 € et 17,75 € de l'heure. Consultez la grille complète sur <a href="/tarifs">Nos tarifs</a>.</p>
 
 <p class="note-article">Les conditions d'attribution de l'APA et de la PCH sont fixées par les départements et peuvent évoluer. Adressez-vous à votre département pour une réponse sur votre situation personnelle.</p>
 """,
@@ -284,8 +284,8 @@ ARTICLES = [
     },
     {
         "slug": "garde-de-nuit-personne-agee",
-        "titre": "Garde de nuit pour personne âgée : tarifs et fonctionnement",
-        "meta": "Présence de nuit, garde malade, forfait 24h/24 : comment fonctionne la garde de nuit à domicile et combien elle coûte après crédit d'impôt (tarifs Caparel).",
+        "titre": "Garde de nuit pour personne âgée : fonctionnement et tarif",
+        "meta": "Présence de nuit, garde malade, présence 24h/24 : comment fonctionne la garde de nuit à domicile et comment le tarif est établi.",
         "intro": "Réveils nocturnes, risque de chute, angoisse la nuit : une présence de nuit rassure la personne et sa famille. Voici comment ça marche et ce que ça coûte.",
         "minutes": 3,
         "corps": """
@@ -294,23 +294,15 @@ ARTICLES = [
 
 <h2>Les différentes formules</h2>
 <ul>
-  <li><b>Forfait nuit de 12 h :</b> une présence tout au long de la nuit.</li>
-  <li><b>Forfait journée de 12 h :</b> une présence en journée.</li>
-  <li><b>Forfait 24 h/24 :</b> un accompagnement continu.</li>
-  <li><b>Garde malade de nuit de 12 h :</b> pour les situations qui demandent une vigilance accrue.</li>
+  <li><b>Présence de nuit (12 h) :</b> une présence tout au long de la nuit.</li>
+  <li><b>Présence en journée (12 h) :</b> une présence en journée.</li>
+  <li><b>Accompagnement 24 h/24 :</b> un accompagnement continu.</li>
+  <li><b>Garde malade de nuit :</b> pour les situations qui demandent une vigilance accrue.</li>
 </ul>
 
-<h2>Les tarifs Caparel (applicables au 1er septembre 2026)</h2>
-<table class="table-article">
-  <thead><tr><th>Forfait</th><th>Tarif TTC</th><th>Coût réel après crédit d'impôt</th></tr></thead>
-  <tbody>
-    <tr><td>Forfait nuit de 12 h</td><td>180,00 €</td><td>90,00 €</td></tr>
-    <tr><td>Forfait journée de 12 h</td><td>250,00 €</td><td>125,00 €</td></tr>
-    <tr><td>Forfait 24 h/24</td><td>380,00 €</td><td>190,00 €</td></tr>
-    <tr><td>Garde malade de nuit de 12 h</td><td>286,00 €</td><td>143,00 €</td></tr>
-  </tbody>
-</table>
-<p>Le « coût réel » suppose un crédit d'impôt de 50 % sur les sommes engagées, dans la limite du plafond annuel. Le détail complet figure sur la page <a href="/tarifs">Nos tarifs</a>. Pour comprendre le mécanisme, lisez notre guide du <a href="/blog/credit-impot-aide-a-domicile/">crédit d'impôt</a> et celui de l'<a href="/blog/avance-immediate-credit-impot/">avance immédiate</a>.</p>
+<h2>Combien ça coûte ?</h2>
+<p>Le tarif d'une présence de nuit ou d'une garde continue dépend de la durée, du nombre de nuits et de la situation : il est établi sur <b>devis gratuit</b>. À titre de repère, le tarif horaire de Caparel en semaine va de 33,00 € à 35,50 € TTC, soit de 16,50 € à 17,75 € après crédit d'impôt de 50 %. Une majoration de 20 % s'applique les week-ends et jours fériés. Consultez la page <a href="/tarifs">Nos tarifs</a>, et lisez notre guide du <a href="/blog/credit-impot-aide-a-domicile/">crédit d'impôt</a> pour comprendre le mécanisme.</p>
+<p>L'<a href="/blog/avance-immediate-credit-impot/">avance immédiate</a> peut s'appliquer selon votre éligibilité.</p>
 
 <h2>Comment ça se met en place ?</h2>
 <ol>
@@ -375,7 +367,7 @@ ARTICLES = [
 FAQS = {
     "credit-impot-aide-a-domicile": [
         ("Le crédit d'impôt est-il versé si je ne paie pas d'impôt ?", "Oui. Le crédit d'impôt est remboursable : même si vous n'êtes pas imposable ou si le crédit dépasse votre impôt, vous recevez la différence en remboursement."),
-        ("Quel est le plafond de dépenses ?", "12 000 € de dépenses par an et par foyer, soit 6 000 € de crédit. Ce plafond est majoré de 1 500 € par enfant à charge, par membre du foyer ou ascendant de plus de 65 ans, dans la limite de 15 000 €."),
+        ("Quel est le plafond de dépenses ?", "12 000 € de dépenses par an et par foyer, soit 6 000 € de crédit. Ce plafond est majoré de 1 500 € par enfant à charge, par membre du foyer ou ascendant de plus de 65 ans, dans la limite de 15 000 € (20 000 € dans certaines situations, notamment en cas d'invalidité)."),
         ("Où déclarer ces dépenses ?", "Sur la déclaration de revenus (formulaire 2042), case 7DB, avec le montant de l'attestation fiscale annuelle. Chez Caparel, cette attestation est remise avant le 31 mars."),
     ],
     "avance-immediate-credit-impot": [
@@ -409,8 +401,8 @@ FAQS = {
         ("Le crédit d'impôt s'applique-t-il ?", "Oui, à hauteur de 50 % des sommes que vous supportez, dans la limite du plafond annuel, y compris si vous n'êtes pas imposable."),
     ],
     "garde-de-nuit-personne-agee": [
-        ("Combien coûte une nuit de garde ?", "Le forfait nuit de 12 h est à 180 € TTC, soit 90 € après crédit d'impôt de 50 % (tarifs Caparel au 1er septembre 2026)."),
-        ("Peut-on avoir une présence 24 h sur 24 ?", "Oui : le forfait 24 h/24 est à 380 € TTC, soit 190 € après crédit d'impôt de 50 %."),
+        ("Combien coûte une nuit de garde ?", "Le tarif dépend de la durée et du nombre de nuits : il est établi sur devis gratuit. À titre de repère, le tarif horaire en semaine va de 33,00 € à 35,50 € TTC, soit de 16,50 € à 17,75 € après crédit d'impôt de 50 %."),
+        ("Peut-on avoir une présence 24 h sur 24 ?", "Oui. Selon les besoins, l'accompagnement peut aller jusqu'à une présence 24 h sur 24 et 7 jours sur 7. Demandez un devis personnalisé."),
         ("Sous quel délai peut-on mettre en place une garde de nuit ?", "Une visite d'évaluation est proposée sous 2 jours ouvrés, et la mise en place a généralement lieu sous 5 jours après validation du plan d'aide, selon la disponibilité d'un intervenant."),
     ],
     "devenir-auxiliaire-de-vie": [

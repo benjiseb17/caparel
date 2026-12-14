@@ -80,11 +80,11 @@ FAQ = [
      "<ul><li>Recherche, présélection et présentation d'auxiliaires de vie qualifiées</li><li>Aide aux formalités d'embauche et établissement du contrat de travail</li><li>Assistance au compte CESU / CESU+ et déclaration des heures auprès de l'URSSAF</li><li>Bulletins de salaire et documents administratifs associés</li><li>Proposition d'un remplaçant en cas d'absence, si vous le souhaitez</li><li>Suivi de l'accompagnement et remise annuelle des documents pour le crédit d'impôt</li></ul>",
      "Recherche et présentation d'auxiliaires de vie qualifiées, aide aux formalités d'embauche, contrat de travail, assistance CESU, bulletins de salaire, déclaration des heures, remplaçant en cas d'absence, suivi de l'accompagnement et documents annuels pour le crédit d'impôt."),
     ("Tarifs et aides fiscales", "Combien coûte une aide à domicile avec Caparel ?",
-     "<p>Le tarif horaire TTC est de 32,70 € jusqu'à 25 h par semaine (tranche A), 31,70 € de 26 h à 40 h (tranche B) et 28,70 € au-delà de 40 h (tranche C). Des forfaits existent aussi (nuit de 12 h, journée de 12 h, 24h/24, garde malade de nuit). Aucun frais d'inscription ni de résiliation n'est facturé. Détail sur la page <a href=\"/tarifs\">Nos tarifs</a>.</p>",
-     "Le tarif horaire TTC est de 32,70 € jusqu'à 25 h par semaine, 31,70 € de 26 h à 40 h et 28,70 € au-delà de 40 h, soit 16,35 €, 15,85 € et 14,35 € après crédit d'impôt de 50 %. Aucun frais d'inscription ni de résiliation."),
+     "<p>Le tarif horaire TTC en semaine est de 35,50 € jusqu'à 25 h par semaine (tranche A), 34,50 € de 26 h à 40 h (tranche B) et 33,00 € au-delà de 40 h (tranche C). Il comprend le salaire et les charges de votre intervenant ainsi que les frais de mandat de Caparel. Une majoration de 20 % s'applique les week-ends et jours fériés. Aucun frais d'inscription ni de résiliation n'est facturé. Détail sur la page <a href=\"/tarifs\">Nos tarifs</a>.</p>",
+     "Le tarif horaire TTC en semaine est de 35,50 € jusqu'à 25 h par semaine, 34,50 € de 26 h à 40 h et 33,00 € au-delà de 40 h, soit 17,75 €, 17,25 € et 16,50 € après crédit d'impôt de 50 %. Majoration de 20 % les week-ends et jours fériés. Aucun frais d'inscription ni de résiliation."),
     ("Tarifs et aides fiscales", "Comment fonctionne le crédit d'impôt de 50 % ?",
-     "<p>Les dépenses engagées pour l'emploi d'un salarié à domicile ouvrent droit à un crédit d'impôt égal à 50 % des sommes versées (article 199 sexdecies du CGI). Le plafond est de 12 000 € de dépenses par an et par foyer, majoré dans certains cas (jusqu'à 15 000 €). Le crédit est remboursable : même si vous n'êtes pas imposable, vous recevez la différence en remboursement.</p>",
-     "Les dépenses d'emploi d'un salarié à domicile ouvrent droit à un crédit d'impôt de 50 % des sommes versées, dans la limite de 12 000 € de dépenses par an et par foyer (jusqu'à 15 000 € selon la situation). Le crédit est remboursable même si vous n'êtes pas imposable."),
+     "<p>Les dépenses engagées pour l'emploi d'un salarié à domicile ouvrent droit à un crédit d'impôt égal à 50 % des sommes versées (article 199 sexdecies du CGI). Le plafond est de 12 000 € de dépenses par an et par foyer, majoré selon votre situation (jusqu'à 15 000 €, et jusqu'à 20 000 € dans certains cas). Le crédit est remboursable : même si vous n'êtes pas imposable, vous recevez la différence en remboursement.</p>",
+     "Les dépenses d'emploi d'un salarié à domicile ouvrent droit à un crédit d'impôt de 50 % des sommes versées, dans la limite de 12 000 € de dépenses par an et par foyer (jusqu'à 15 000 €, et jusqu'à 20 000 € dans certains cas). Le crédit est remboursable même si vous n'êtes pas imposable."),
     ("Tarifs et aides fiscales", "Qu'est-ce que l'avance immédiate de crédit d'impôt ?",
      "<p>Avec le service Avance immédiate de l'Urssaf, votre crédit d'impôt est déduit directement de chaque facture : vous ne payez que la moitié du montant facturé au moment du prélèvement (pour 200 € de dépenses, vous payez 100 €). Le service est facultatif et sans frais additionnels. Caparel vous accompagne dans l'inscription sur simple demande.</p>",
      "Le service Avance immédiate de l'Urssaf déduit votre crédit d'impôt de chaque facture : vous ne payez que la moitié du montant. Le service est facultatif et sans frais, et Caparel vous accompagne dans l'inscription."),
@@ -393,7 +393,7 @@ def business_ld():
         "email": MAIL,
         "hasMap": MAPS_URL,
         "sameAs": [MAPS_URL],
-        "priceRange": "28,70 € - 32,70 € / heure",
+        "priceRange": "33,00 € - 35,50 € / heure",
         "address": {
             "@type": "PostalAddress",
             "streetAddress": "6 rue Beffroy",
@@ -723,66 +723,86 @@ def page_services():
 
 
 def page_tarifs():
-    desc = "Tarifs Caparel (mode mandataire) : de 28,70 € à 32,70 € TTC de l'heure, forfaits nuit, journée et 24h/24. Crédit d'impôt de 50 %, avance immédiate, aucun frais d'inscription."
+    desc = "Tarifs Caparel (mode mandataire) : de 33,00 € à 35,50 € TTC de l'heure, soit de 16,50 € à 17,75 € après crédit d'impôt de 50 %. Plus vous avez besoin d'heures, moins l'heure coûte."
     h = head("Nos tarifs d'aide à domicile — Caparel", desc, "/tarifs",
              [breadcrumb_ld([("Accueil", "/"), ("Nos tarifs", "/tarifs")])])
     h += header("tarifs")
 
-    def row(label, vals, heads):
-        tds = "".join(f'<td data-label="{escape(hd, quote=True)}">{v}</td>' for v, hd in zip(vals, heads))
-        return f"<tr><td>{label}</td>{tds}</tr>"
+    def tranche(nom, volume, ttc, mandat_ttc, mandat_ht, reel):
+        return (f'<tr><td>{nom}<small>{volume}</small></td>'
+                f'<td data-label="Tarif horaire TTC*"><b>{ttc}</b></td>'
+                f'<td data-label="Dont salaire + charges**">18,65 €</td>'
+                f'<td data-label="Dont frais de mandat Caparel**"><span>{mandat_ttc} TTC<small>{mandat_ht} HT</small></span></td>'
+                f'<td data-label="Coût réel après crédit d\'impôt">{reel}</td></tr>')
 
-    heads_h = ["Tarif horaire TTC", "Dont frais de mandat HT", "Dont TVA", "Coût réel après crédit d'impôt"]
-    heads_f = ["Tarif TTC", "Dont frais de mandat HT", "Dont TVA", "Coût réel après crédit d'impôt"]
-    rows_h = "\n          ".join([
-        row("Tranche A — jusqu'à 25h/semaine", ["32,70 €", "13,36 €", "2,67 €", "16,35 €"], heads_h),
-        row("Tranche B — de 26h à 40h/semaine", ["31,70 €", "12,53 €", "2,51 €", "15,85 €"], heads_h),
-        row("Tranche C — plus de 40h/semaine", ["28,70 €", "10,03 €", "2,01 €", "14,35 €"], heads_h),
+    rows = "\n          ".join([
+        tranche("Tranche A", "Jusqu'à 25 h par semaine", "35,50 €", "16,85 €", "14,04 €", "17,75 €"),
+        tranche("Tranche B", "De 26 h à 40 h par semaine", "34,50 €", "15,85 €", "13,21 €", "17,25 €"),
+        tranche("Tranche C", "Plus de 40 h par semaine", "33,00 €", "14,35 €", "11,96 €", "16,50 €"),
     ])
-    rows_f = "\n          ".join([
-        row("Forfait nuit de 12h", ["180,00 €", "58,42 €", "11,69 €", "90,00 €"], heads_f),
-        row("Forfait journée de 12h", ["250,00 €", "71,13 €", "14,23 €", "125,00 €"], heads_f),
-        row("Forfait 24h/24", ["380,00 €", "79,88 €", "15,98 €", "190,00 €"], heads_f),
-        row("Garde malade de nuit de 12h", ["286,00 €", "73,76 €", "14,75 €", "143,00 €"], heads_f),
-    ])
+    exemples = "".join(
+        f'<div class="exemple"><h4>{h_} h par semaine</h4><p>Facturé : <b>{fact}</b> / mois</p><p class="reel">{reel}</p><span>par mois après crédit d\'impôt</span></div>'
+        for h_, fact, reel in [(2, "307,67 €", "153,83 €"), (4, "615,33 €", "307,67 €"), (6, "923,00 €", "461,50 €")]
+    )
     h += f"""
 <section class="page-hero">
   <div class="container">
     <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Nos tarifs</span></nav>
-    <h1>Des tarifs clairs, sans frais cachés</h1>
-    <p>Tarifs applicables au 1er septembre 2026 — mode mandataire. Aucun frais d'inscription, ni de résiliation n'est facturé.</p>
+    <h1>Nos tarifs, en clair</h1>
+    <p>Plus vous avez besoin d'heures, moins l'heure vous coûte. Mode mandataire. Aucun frais d'inscription, ni de résiliation n'est facturé.</p>
   </div>
 </section>
 
 <section style="padding-top:40px">
   <div class="container">
-    <div class="tarif-block">
-      <h3>Tarif à l'heure</h3>
-      <table>
-        <thead>
-          <tr><th>Heures</th><th>Tarif horaire TTC</th><th>Dont frais de mandat HT</th><th>Dont TVA</th><th>Coût réel après crédit d'impôt</th></tr>
-        </thead>
-        <tbody>
-          {rows_h}
-        </tbody>
-      </table>
+    <div class="tarif-inclus">
+      <b>Ce que comprennent nos tarifs</b>
+      <p>La présélection de l'intervenant, les formalités d'embauche, la rédaction du contrat de travail, le versement du salaire et des charges sociales, la remise des bulletins de paie, ainsi que la proposition d'un remplaçant en cas d'absence.</p>
     </div>
 
     <div class="tarif-block">
-      <h3>Prix des forfaits</h3>
+      <h3>Tarif à l'heure · aide à domicile / auxiliaire de vie</h3>
       <table>
         <thead>
-          <tr><th>Forfait</th><th>Tarif TTC</th><th>Dont frais de mandat HT</th><th>Dont TVA</th><th>Coût réel après crédit d'impôt</th></tr>
+          <tr><th>Volume d'heures</th><th>Tarif horaire TTC*</th><th>Dont salaire + charges**</th><th>Dont frais de mandat Caparel**</th><th>Coût réel après crédit d'impôt</th></tr>
         </thead>
         <tbody>
-          {rows_f}
+          {rows}
         </tbody>
       </table>
+      <div class="tarif-pills"><span>Dès 26 h par semaine : −1,00 € par heure</span><span>Au-delà de 40 h par semaine : −2,50 € par heure</span></div>
     </div>
 
-    <div class="tarifs-foot">
-      <span>Le « coût réel après crédit d'impôt » suppose un crédit d'impôt de 50 % sur les sommes engagées, dans la limite du plafond annuel.</span>
-      <a href="/#contact" class="btn btn-navy">Obtenir un devis personnalisé</a>
+    <div class="tarif-clair">
+      <div class="tarif-col">
+        <span class="tarif-num">1</span>
+        <h3>Ce qui est facturé pour 1 heure <em>(tranche A)</em></h3>
+        <p class="tarif-grand">35,50 € <small>TTC*</small></p>
+        <ul>
+          <li><b>18,65 €</b> de salaire et charges de votre intervenant, versés à votre intervenant et à l'Urssaf via le CESU.</li>
+          <li><b>16,85 € TTC</b> (14,04 € HT) de frais de mandat Caparel : recrutement, contrat, paie, remplacements, Caparel s'occupe de tout.</li>
+        </ul>
+      </div>
+      <div class="tarif-col tarif-col--reel">
+        <span class="tarif-num">2</span>
+        <h3>Ce que ça vous coûte vraiment</h3>
+        <p class="tarif-grand">17,75 € <small>/ heure</small></p>
+        <p>L'État vous rembourse 50 % grâce au crédit d'impôt : 17,75 €. Votre coût réel après crédit d'impôt est de 17,75 € de l'heure.</p>
+      </div>
+    </div>
+
+    <h3 style="margin:36px 0 14px;font-size:1.2rem">Exemples par mois <small style="font-weight:500;color:var(--muted);font-size:.85rem">calculés sur 52 semaines par an, tranche A</small></h3>
+    <div class="exemples">{exemples}</div>
+
+    <div class="tarifs-foot" style="margin-top:34px">
+      <span><b>Comment lire ce tableau.</b> Tarif TTC = salaire + charges de votre intervenant (versés via le CESU) + frais de mandat Caparel. Coût réel = tarif TTC − 50 % de crédit d'impôt, déduit chaque mois avec l'avance immédiate (selon éligibilité) ou remboursé l'année suivante.</span>
+      <a href="/demande" class="btn btn-navy">Obtenir un devis personnalisé</a>
+    </div>
+
+    <div class="tarif-notes">
+      <p>* Tarif horaire TTC en semaine. Majoration de 20 % les samedis, dimanches et jours fériés (100 % le 1er mai). Tranche fixée selon le volume d'heures hebdomadaire prévu au contrat. TVA à 20 % sur les frais de mandat uniquement.</p>
+      <p>** Salaire indicatif : 14 € brut de l'heure, congés payés inclus. En mode mandataire, vous êtes l'employeur de votre intervenant. Le tarif horaire est le même avec ou sans exonération de charges : en cas d'exonération (80 ans et plus, APA, PCH, invalidité d'au moins 80 %), la part salaire + charges est réduite à 16,60 € et les frais de mandat sont ajustés d'autant.</p>
+      <p>Crédit d'impôt de 50 % des sommes versées (art. 199 sexdecies du CGI), après déduction des aides perçues, dans la limite d'un plafond annuel de dépenses (12 000 €, majoré selon votre situation, jusqu'à 20 000 €). Au-delà du plafond, les heures sont payées au tarif TTC. L'avance immédiate n'est pas disponible en cas de prise en charge (APA, PCH, caisse de retraite).</p>
     </div>
   </div>
 </section>
@@ -797,9 +817,9 @@ def page_tarifs():
     <div class="aides-grid">
       <div class="aide-highlight">
         <div><b>Crédit d'impôt de 50 %</b><span>Sur les sommes versées pour l'emploi d'un salarié à domicile (art. 199 sexdecies du CGI).</span></div>
-        <div><span>Plafond : 12 000 € de dépenses par foyer et par an (majoré jusqu'à 15 000 €). Remboursable même sans imposition.</span></div>
+        <div><span>Plafond : 12 000 € de dépenses par foyer et par an, majoré selon votre situation (jusqu'à 20 000 €). Remboursable même sans imposition.</span></div>
       </div>
-      <div class="aide-card"><span class="num">1</span><h4>Avance Immédiate (AICI)</h4><p>Depuis 2022, déduisez directement votre crédit d'impôt de chaque facture via Urssaf.fr : vous ne payez que la moitié du montant facturé. Caparel vous accompagne dans l'inscription.</p></div>
+      <div class="aide-card"><span class="num">1</span><h4>Avance Immédiate (AICI)</h4><p>Depuis 2022, déduisez directement votre crédit d'impôt de chaque facture via Urssaf.fr : vous ne payez que la moitié du montant facturé. Caparel vous accompagne dans l'inscription. Le service n'est pas disponible en cas de prise en charge (APA, PCH, caisse de retraite).</p></div>
       <div class="aide-card"><span class="num">2</span><h4>Obligations déclaratives</h4><p>Reportez chaque année sur votre déclaration de revenus (formulaire 2042, case 7DB) le montant figurant sur votre attestation fiscale annuelle, remise par Caparel avant le 31 mars.</p></div>
       <div class="aide-card"><span class="num">3</span><h4>APA et PCH</h4><p>Les sommes prises en charge par l'APA ou la PCH ne sont pas éligibles au crédit d'impôt. Seul le montant net restant à votre charge ouvre droit au crédit d'impôt.</p></div>
       <div class="aide-card"><span class="num">4</span><h4>CESU préfinancé</h4><p>Si vous réglez en CESU préfinancé (employeur ou CSE), leur valeur doit être déduite des dépenses éligibles. Seule la part personnellement financée ouvre droit au crédit d'impôt.</p></div>
@@ -1245,8 +1265,8 @@ def city_pages():
              f"<p>Oui. Caparel intervient à {nom} et dans les communes voisines, depuis son siège de Neuilly-sur-Seine. Une visite d'évaluation à domicile est proposée sous 2 jours ouvrés.</p>",
              f"Oui. Caparel intervient à {nom} et dans les communes voisines, depuis son siège de Neuilly-sur-Seine. Visite d'évaluation sous 2 jours ouvrés."),
             ("", f"Combien coûte une aide à domicile à {nom} ?",
-             "<p>Le tarif horaire est de 32,70 € TTC jusqu'à 25 h par semaine, soit 16,35 € après crédit d'impôt de 50 % ; 31,70 € de 26 h à 40 h et 28,70 € au-delà. Aucun frais d'inscription ni de résiliation. <a href=\"/tarifs\">Voir tous les tarifs</a>.</p>",
-             "32,70 € TTC de l'heure jusqu'à 25 h par semaine, soit 16,35 € après crédit d'impôt de 50 %. Aucun frais d'inscription ni de résiliation."),
+             "<p>Le tarif horaire TTC est de 35,50 € jusqu'à 25 h par semaine, soit 17,75 € après crédit d'impôt de 50 % ; 34,50 € de 26 h à 40 h et 33,00 € au-delà. Aucun frais d'inscription ni de résiliation. <a href=\"/tarifs\">Voir tous les tarifs</a>.</p>",
+             "35,50 € TTC de l'heure jusqu'à 25 h par semaine, soit 17,75 € après crédit d'impôt de 50 %. Aucun frais d'inscription ni de résiliation."),
             ("", f"Sous quel délai l'accompagnement peut-il démarrer à {nom} ?",
              "<p>Après votre prise de contact, la visite d'évaluation est proposée sous 2 jours ouvrés. La mise en place intervient généralement sous 5 jours après validation du plan d'aide, sous réserve de la disponibilité d'un intervenant adapté.</p>",
              "Visite d'évaluation sous 2 jours ouvrés, puis mise en place généralement sous 5 jours après validation du plan d'aide."),
