@@ -183,7 +183,6 @@ NAV = [
     ("/tarifs", "Nos tarifs", "tarifs"),
     ("/aide-a-domicile/", "Nos villes", "villes"),
     ("/faq", "FAQ", "faq"),
-    ("/recrutement", "Recrutement", "recrutement"),
 ]
 
 
