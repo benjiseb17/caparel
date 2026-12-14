@@ -723,86 +723,47 @@ def page_services():
 
 
 def page_tarifs():
-    desc = "Tarifs Caparel (mode mandataire) : de 33,00 € à 35,50 € TTC de l'heure, soit de 16,50 € à 17,75 € après crédit d'impôt de 50 %. Plus vous avez besoin d'heures, moins l'heure coûte."
+    desc = "Tarifs Caparel (mode mandataire) : de 33,00 € à 35,50 € TTC de l'heure, soit de 16,50 € à 17,75 € après crédit d'impôt. Crédit d'impôt de 50 %, avance immédiate, aucun frais d'inscription."
     h = head("Nos tarifs d'aide à domicile — Caparel", desc, "/tarifs",
              [breadcrumb_ld([("Accueil", "/"), ("Nos tarifs", "/tarifs")])])
     h += header("tarifs")
 
-    def tranche(nom, volume, ttc, mandat_ttc, mandat_ht, reel):
-        return (f'<tr><td>{nom}<small>{volume}</small></td>'
-                f'<td data-label="Tarif horaire TTC*"><b>{ttc}</b></td>'
-                f'<td data-label="Dont salaire + charges**">18,65 €</td>'
-                f'<td data-label="Dont frais de mandat Caparel**"><span>{mandat_ttc} TTC<small>{mandat_ht} HT</small></span></td>'
-                f'<td data-label="Coût réel après crédit d\'impôt">{reel}</td></tr>')
+    def row(label, vals, heads):
+        tds = "".join(f'<td data-label="{escape(hd, quote=True)}">{v}</td>' for v, hd in zip(vals, heads))
+        return f"<tr><td>{label}</td>{tds}</tr>"
 
-    rows = "\n          ".join([
-        tranche("Tranche A", "Jusqu'à 25 h par semaine", "35,50 €", "16,85 €", "14,04 €", "17,75 €"),
-        tranche("Tranche B", "De 26 h à 40 h par semaine", "34,50 €", "15,85 €", "13,21 €", "17,25 €"),
-        tranche("Tranche C", "Plus de 40 h par semaine", "33,00 €", "14,35 €", "11,96 €", "16,50 €"),
+    heads_h = ["Tarif horaire TTC", "Dont frais de mandat HT", "Dont TVA", "Coût réel après crédit d'impôt"]
+    rows_h = "\n          ".join([
+        row("Tranche A — jusqu'à 25h/semaine", ["35,50 €", "14,04 €", "2,81 €", "17,75 €"], heads_h),
+        row("Tranche B — de 26h à 40h/semaine", ["34,50 €", "13,21 €", "2,64 €", "17,25 €"], heads_h),
+        row("Tranche C — plus de 40h/semaine", ["33,00 €", "11,96 €", "2,39 €", "16,50 €"], heads_h),
     ])
-    exemples = "".join(
-        f'<div class="exemple"><h4>{h_} h par semaine</h4><p>Facturé : <b>{fact}</b> / mois</p><p class="reel">{reel}</p><span>par mois après crédit d\'impôt</span></div>'
-        for h_, fact, reel in [(2, "307,67 €", "153,83 €"), (4, "615,33 €", "307,67 €"), (6, "923,00 €", "461,50 €")]
-    )
     h += f"""
 <section class="page-hero">
   <div class="container">
     <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Nos tarifs</span></nav>
-    <h1>Nos tarifs, en clair</h1>
-    <p>Plus vous avez besoin d'heures, moins l'heure vous coûte. Mode mandataire. Aucun frais d'inscription, ni de résiliation n'est facturé.</p>
+    <h1>Des tarifs clairs, sans frais cachés</h1>
+    <p>Mode mandataire. Plus vous avez besoin d'heures, moins l'heure vous coûte. Aucun frais d'inscription, ni de résiliation n'est facturé.</p>
   </div>
 </section>
 
 <section style="padding-top:40px">
   <div class="container">
-    <div class="tarif-inclus">
-      <b>Ce que comprennent nos tarifs</b>
-      <p>La présélection de l'intervenant, les formalités d'embauche, la rédaction du contrat de travail, le versement du salaire et des charges sociales, la remise des bulletins de paie, ainsi que la proposition d'un remplaçant en cas d'absence.</p>
-    </div>
-
     <div class="tarif-block">
-      <h3>Tarif à l'heure · aide à domicile / auxiliaire de vie</h3>
+      <h3>Tarif à l'heure</h3>
       <table>
         <thead>
-          <tr><th>Volume d'heures</th><th>Tarif horaire TTC*</th><th>Dont salaire + charges**</th><th>Dont frais de mandat Caparel**</th><th>Coût réel après crédit d'impôt</th></tr>
+          <tr><th>Heures</th><th>Tarif horaire TTC</th><th>Dont frais de mandat HT</th><th>Dont TVA</th><th>Coût réel après crédit d'impôt</th></tr>
         </thead>
         <tbody>
-          {rows}
+          {rows_h}
         </tbody>
       </table>
-      <div class="tarif-pills"><span>Dès 26 h par semaine : −1,00 € par heure</span><span>Au-delà de 40 h par semaine : −2,50 € par heure</span></div>
     </div>
 
-    <div class="tarif-clair">
-      <div class="tarif-col">
-        <span class="tarif-num">1</span>
-        <h3>Ce qui est facturé pour 1 heure <em>(tranche A)</em></h3>
-        <p class="tarif-grand">35,50 € <small>TTC*</small></p>
-        <ul>
-          <li><b>18,65 €</b> de salaire et charges de votre intervenant, versés à votre intervenant et à l'Urssaf via le CESU.</li>
-          <li><b>16,85 € TTC</b> (14,04 € HT) de frais de mandat Caparel : recrutement, contrat, paie, remplacements, Caparel s'occupe de tout.</li>
-        </ul>
-      </div>
-      <div class="tarif-col tarif-col--reel">
-        <span class="tarif-num">2</span>
-        <h3>Ce que ça vous coûte vraiment</h3>
-        <p class="tarif-grand">17,75 € <small>/ heure</small></p>
-        <p>L'État vous rembourse 50 % grâce au crédit d'impôt : 17,75 €. Votre coût réel après crédit d'impôt est de 17,75 € de l'heure.</p>
-      </div>
-    </div>
-
-    <h3 style="margin:36px 0 14px;font-size:1.2rem">Exemples par mois <small style="font-weight:500;color:var(--muted);font-size:.85rem">calculés sur 52 semaines par an, tranche A</small></h3>
-    <div class="exemples">{exemples}</div>
-
-    <div class="tarifs-foot" style="margin-top:34px">
-      <span><b>Comment lire ce tableau.</b> Tarif TTC = salaire + charges de votre intervenant (versés via le CESU) + frais de mandat Caparel. Coût réel = tarif TTC − 50 % de crédit d'impôt, déduit chaque mois avec l'avance immédiate (selon éligibilité) ou remboursé l'année suivante.</span>
-      <a href="/demande" class="btn btn-navy">Obtenir un devis personnalisé</a>
-    </div>
-
-    <div class="tarif-notes">
-      <p>* Tarif horaire TTC en semaine. Majoration de 20 % les samedis, dimanches et jours fériés (100 % le 1er mai). Tranche fixée selon le volume d'heures hebdomadaire prévu au contrat. TVA à 20 % sur les frais de mandat uniquement.</p>
-      <p>** Salaire indicatif : 14 € brut de l'heure, congés payés inclus. En mode mandataire, vous êtes l'employeur de votre intervenant. Le tarif horaire est le même avec ou sans exonération de charges : en cas d'exonération (80 ans et plus, APA, PCH, invalidité d'au moins 80 %), la part salaire + charges est réduite à 16,60 € et les frais de mandat sont ajustés d'autant.</p>
-      <p>Crédit d'impôt de 50 % des sommes versées (art. 199 sexdecies du CGI), après déduction des aides perçues, dans la limite d'un plafond annuel de dépenses (12 000 €, majoré selon votre situation, jusqu'à 20 000 €). Au-delà du plafond, les heures sont payées au tarif TTC. L'avance immédiate n'est pas disponible en cas de prise en charge (APA, PCH, caisse de retraite).</p>
+    <div class="tarifs-foot">
+      <span>Tarifs horaires TTC en semaine, salaire et charges de votre intervenant compris. Majoration de 20 % les samedis, dimanches et jours fériés (100 % le 1er mai). TVA à 20 % sur les frais de mandat uniquement. Le « coût réel après crédit d'impôt » suppose un crédit d'impôt de 50 % sur les sommes engagées, dans la limite du plafond annuel.</span>
+      <a href="/#contact" class="btn btn-navy">Obtenir un devis personnalisé</a>
     </div>
   </div>
 </section>
@@ -817,9 +778,9 @@ def page_tarifs():
     <div class="aides-grid">
       <div class="aide-highlight">
         <div><b>Crédit d'impôt de 50 %</b><span>Sur les sommes versées pour l'emploi d'un salarié à domicile (art. 199 sexdecies du CGI).</span></div>
-        <div><span>Plafond : 12 000 € de dépenses par foyer et par an, majoré selon votre situation (jusqu'à 20 000 €). Remboursable même sans imposition.</span></div>
+        <div><span>Plafond : 12 000 € de dépenses par foyer et par an (majoré selon votre situation, jusqu'à 20 000 €). Remboursable même sans imposition.</span></div>
       </div>
-      <div class="aide-card"><span class="num">1</span><h4>Avance Immédiate (AICI)</h4><p>Depuis 2022, déduisez directement votre crédit d'impôt de chaque facture via Urssaf.fr : vous ne payez que la moitié du montant facturé. Caparel vous accompagne dans l'inscription. Le service n'est pas disponible en cas de prise en charge (APA, PCH, caisse de retraite).</p></div>
+      <div class="aide-card"><span class="num">1</span><h4>Avance Immédiate (AICI)</h4><p>Depuis 2022, déduisez directement votre crédit d'impôt de chaque facture via Urssaf.fr : vous ne payez que la moitié du montant facturé. Caparel vous accompagne dans l'inscription. Non disponible en cas de prise en charge (APA, PCH, caisse de retraite).</p></div>
       <div class="aide-card"><span class="num">2</span><h4>Obligations déclaratives</h4><p>Reportez chaque année sur votre déclaration de revenus (formulaire 2042, case 7DB) le montant figurant sur votre attestation fiscale annuelle, remise par Caparel avant le 31 mars.</p></div>
       <div class="aide-card"><span class="num">3</span><h4>APA et PCH</h4><p>Les sommes prises en charge par l'APA ou la PCH ne sont pas éligibles au crédit d'impôt. Seul le montant net restant à votre charge ouvre droit au crédit d'impôt.</p></div>
       <div class="aide-card"><span class="num">4</span><h4>CESU préfinancé</h4><p>Si vous réglez en CESU préfinancé (employeur ou CSE), leur valeur doit être déduite des dépenses éligibles. Seule la part personnellement financée ouvre droit au crédit d'impôt.</p></div>
