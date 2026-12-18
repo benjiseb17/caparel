@@ -101,13 +101,13 @@ export default async function FacturationPage({
 
           <div className="cp-card a-kpi">
             <div className="a-kpi__head">
-              <span className="a-kpi__label">Frais de mandat</span>
+              <span className="a-kpi__label">Chiffre d&apos;affaires</span>
               <span className="cp-chip-icon">
                 <Icone nom="suivi" />
               </span>
             </div>
             <p className="a-kpi__value a-kpi__value--money">{eur(totaux.fraisMandatHT)}</p>
-            <p className="a-kpi__meta">HT · TVA {eur(totaux.tva)}</p>
+            <p className="a-kpi__meta">Frais de mandat HT</p>
           </div>
 
           <div className="cp-card a-kpi">
@@ -170,8 +170,14 @@ export default async function FacturationPage({
                       </tr>
                     </thead>
                     <tbody>
+                      {f.lignes.map((l) => (
+                        <tr key={l.intervenanteId}>
+                          <td>Salaire brut · {l.intervenante}</td>
+                          <td>{eur(l.brutHoraire)}</td>
+                          <td>{eur(l.salaireBrut)}</td>
+                        </tr>
+                      ))}
                       {[
-                        ["Salaire brut de l'intervenante", f.salaireBrut],
                         [`Charges patronales (${f.libelleCharges})`, f.chargesPatronales],
                         ["Frais de mandat Caparel HT", f.fraisMandatHT],
                         ["TVA 20 % sur les frais de mandat", f.tva],
@@ -202,6 +208,40 @@ export default async function FacturationPage({
             </div>
           )}
         </section>
+
+        {familles.length > 0 && (
+          <section className="cp-card a-card">
+            <h2 className="cp-title">Chiffre d&apos;affaires Caparel</h2>
+            <table className="f-inv" style={{ marginTop: "var(--cp-s-3)" }}>
+              <thead>
+                <tr>
+                  <th>Famille</th>
+                  <th>Heures</th>
+                  <th>Frais de mandat HT</th>
+                </tr>
+              </thead>
+              <tbody>
+                {familles.map((f) => (
+                  <tr key={f.clientId}>
+                    <td>{f.nom}</td>
+                    <td>{formatHeures(f.heures)}</td>
+                    <td>{eur(f.fraisMandatHT)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>Total HT</td>
+                  <td>{formatHeures(totaux.heures)}</td>
+                  <td>{eur(totaux.fraisMandatHT)}</td>
+                </tr>
+              </tfoot>
+            </table>
+            <p className="f-note">
+              Soit {eur(totaux.fraisMandatTTC)} TTC, dont {eur(totaux.tva)} de TVA.
+            </p>
+          </section>
+        )}
 
         <section className="cp-card a-card">
           <h2 className="cp-title">À payer aux intervenantes</h2>
