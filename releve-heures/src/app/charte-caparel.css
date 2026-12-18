@@ -1211,59 +1211,52 @@
   gap: var(--cp-s-2) var(--cp-s-4);
   margin-bottom: var(--cp-s-3);
 }
-.f-head__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cp-s-2);
-}
-.f-head .cp-badge {
-  background: var(--cp-mint);
-}
-.f-lignes {
-  margin: 0;
-}
-.f-ligne {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--cp-s-4);
-  padding: 9px 0;
-  border-bottom: 1px solid var(--cp-border-soft);
+.f-inv {
+  width: 100%;
+  border-collapse: collapse;
   font-size: var(--cp-fs-base);
-}
-.f-ligne dt {
-  color: var(--cp-text-soft);
-}
-.f-ligne dd {
-  margin: 0;
-  font-weight: 700;
-  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.f-ligne--total {
-  padding: 4px 0 12px;
-  border-bottom: 1px solid var(--cp-border);
-}
-.f-ligne--total dt {
-  color: var(--cp-text);
-  font-weight: 700;
-}
-.f-ligne--total dd {
+.f-inv th {
+  padding: 6px 0 8px 8px;
+  border-bottom: 1.5px solid var(--cp-border);
   font-family: var(--cp-font-display);
-  font-size: var(--cp-fs-2xl);
-  color: var(--cp-teal-strong);
-}
-.f-ligne--sous {
-  padding-left: var(--cp-s-4);
-  font-size: 14px;
-}
-.f-ligne--sous dt,
-.f-ligne--sous dd {
-  color: var(--cp-text-muted);
+  font-size: var(--cp-fs-xs);
   font-weight: 600;
+  color: var(--cp-text-muted);
+  text-align: right;
+  white-space: nowrap;
 }
-.f-ligne:last-child {
+.f-inv td {
+  padding: 9px 0 9px 8px;
+  border-bottom: 1px solid var(--cp-border-soft);
+  text-align: right;
+  vertical-align: top;
+}
+.f-inv th:first-child,
+.f-inv td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.f-inv td:nth-child(2) {
+  color: var(--cp-text-muted);
+  white-space: nowrap;
+}
+.f-inv td:last-child {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.f-inv tfoot td {
+  padding-top: 11px;
   border-bottom: 0;
+  border-top: 2px solid var(--cp-navy);
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-fs-lg);
+  font-weight: 700;
+  color: var(--cp-navy);
+}
+.f-inv tfoot td:nth-child(2) {
+  font-size: 14px;
 }
 .f-note {
   margin-top: var(--cp-s-3);
@@ -1293,8 +1286,8 @@
   }
 }
 @media (max-width: 640px) {
-  .f-ligne--total dd {
-    font-size: var(--cp-fs-xl);
+  .f-inv {
+    font-size: 14px;
   }
 }
 /* Montants au centime : plus longs que les KPI des autres pages. */

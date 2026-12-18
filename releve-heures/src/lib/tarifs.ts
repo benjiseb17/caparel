@@ -76,6 +76,8 @@ export type DetailFacture = {
   /** Charges patronales après exonération. */
   chargesPatronales: number;
   reductionCharges: number;
+  /** Libellé des charges du simulateur : « exonérées », « déduction de 2 €/h »… */
+  libelleCharges: string;
   fraisMandatTTC: number;
   tva: number;
   /** Le chiffre d'affaires de Caparel. */
@@ -107,6 +109,14 @@ export function facturerFamille(
           )
         : DEDUCTION_PAR_HEURE * heures;
   const chargesPatronales = salaireBrut * TAUX_CHARGES_PATRONALES - reduction;
+  const libelleCharges =
+    exoneration === "totale"
+      ? "exonérées"
+      : exoneration === "80ans"
+        ? exonerationTotale > PLAFOND_EXONERATION_80_ANS
+          ? "exonération 80 ans plafonnée"
+          : "exonérées, 80 ans et plus"
+        : "déduction de 2 €/h";
 
   const fraisMandatTTC = totalTTC - salaireBrut - chargesPatronales;
   const tva = fraisMandatTTC / 6;
@@ -120,6 +130,7 @@ export function facturerFamille(
     salaireBrut: arrondi(salaireBrut),
     chargesPatronales: arrondi(chargesPatronales),
     reductionCharges: arrondi(reduction),
+    libelleCharges,
     fraisMandatTTC: arrondi(fraisMandatTTC),
     tva: arrondi(tva),
     fraisMandatHT: arrondi(fraisMandatTTC - tva),
