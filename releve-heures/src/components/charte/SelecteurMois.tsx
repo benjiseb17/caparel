@@ -12,17 +12,20 @@ export default function SelecteurMois({
   moisPrecedent,
   moisSuivant,
   estMoisCourant,
+  chemin = "/",
 }: {
   libelle: string;
   moisPrecedent: string;
   moisSuivant: string;
   estMoisCourant: boolean;
+  /** Page cible des flèches (l'accueil par défaut). */
+  chemin?: string;
 }) {
   return (
     <div className="cp-month">
       <Link
         className="cp-icon-btn"
-        href={`/?mois=${moisPrecedent}`}
+        href={`${chemin}?mois=${moisPrecedent}`}
         aria-label="Mois précédent"
       >
         <Icone nom="chevron-left" />
@@ -37,7 +40,7 @@ export default function SelecteurMois({
       ) : (
         <Link
           className="cp-icon-btn"
-          href={`/?mois=${moisSuivant}`}
+          href={`${chemin}?mois=${moisSuivant}`}
           aria-label="Mois suivant"
         >
           <Icone nom="chevron-right" />

@@ -2,7 +2,7 @@ import Link from "next/link";
 import Header from "@/components/charte/Header";
 import Icone from "@/components/charte/Icone";
 import BlocDirection from "@/components/referent/BlocDirection";
-import { NAV_REFERENT } from "@/lib/navigation";
+import { navReferent } from "@/lib/navigation";
 import type { StatsAdmin } from "@/lib/airtable";
 import { initialesDe } from "@/lib/format";
 
@@ -11,15 +11,17 @@ export default function AccueilReferent({
   photoUrl,
   stats,
   jour,
+  accesComplet,
 }: {
   nomComplet: string;
   photoUrl: string;
+  accesComplet: boolean;
   stats: StatsAdmin;
   jour: Date;
 }) {
   return (
     <div className="cp-root">
-      <Header liens={NAV_REFERENT} actif="/" />
+      <Header liens={navReferent(accesComplet)} actif="/" />
 
       <main className="cp-container a-main">
         <section className="a-hero">

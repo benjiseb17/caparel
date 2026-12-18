@@ -66,3 +66,8 @@ export function partsDateFr(iso: string) {
     mois: MOIS_COURT.format(d),
   };
 }
+
+/** Montant toujours au centime (1 538,33 €, 300,00 €), pour la facturation. */
+export function formatEurosCentimes(montant: number) {
+  return `${montant.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+}

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import Header from "@/components/charte/Header";
 import Icone from "@/components/charte/Icone";
-import { NAV_REFERENT } from "@/lib/navigation";
+import { navReferent } from "@/lib/navigation";
 import { getCompteById, getFamillesDuReferent } from "@/lib/airtable";
 import { formatHeures, formatDateFr, partsDateFr } from "@/lib/format";
 
@@ -47,7 +47,7 @@ export default async function FamillesPage() {
 
   return (
     <div className="cp-root">
-      <Header liens={NAV_REFERENT} actif="/familles" />
+      <Header liens={navReferent(profil.accesComplet)} actif="/familles" />
 
       <main className="cp-container a-main">
         <section className="cp-card a-card">

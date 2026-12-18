@@ -1,6 +1,15 @@
 import Airtable from "airtable";
 import { formatDateFr } from "@/lib/format";
 import { champsAttribution, type Attribution } from "@/lib/attribution";
+import {
+  facturerFamille,
+  lireExoneration,
+  salaireNet,
+  SALAIRE_BRUT_DEFAUT,
+  trancheDuMois,
+  type DetailFacture,
+  type Exoneration,
+} from "@/lib/tarifs";
 
 // Connexion Airtable initialisée à la demande (pas au chargement du module),
 // pour ne pas planter le build/le mode démo quand ces variables ne sont pas
@@ -661,8 +670,8 @@ function memeJour(a: Date, b: Date): boolean {
 
 /**
  * Vue de direction : agrège les relevés de toutes les intervenantes.
- * Le chiffre d'affaires dépend du TauxHoraire propre à chacune, d'où la
- * table des taux construite en amont.
+ * Le chiffre d'affaires est celui de Caparel : les frais de mandat HT du mois,
+ * calculés comme sur la page Facturation.
  */
 export async function getStatsAdmin(maintenant = new Date()): Promise<StatsAdmin> {
   const [releveRecords, intervenantRecords, clientRecords] = await Promise.all([
@@ -678,7 +687,6 @@ export async function getStatsAdmin(maintenant = new Date()): Promise<StatsAdmin
       i.id,
       {
         nom: (i.get("Nom et Prenom") as string) || "Intervenante inconnue",
-        taux: (i.get("TauxHoraire") as number) || 0,
       },
     ])
   );
@@ -690,7 +698,6 @@ export async function getStatsAdmin(maintenant = new Date()): Promise<StatsAdmin
   const interventionsJour: InterventionAdmin[] = [];
   let nombreSemaine = 0;
   let heuresSemaine = 0;
-  let caMois = 0;
 
   for (const r of releveRecords) {
     const dateIso = (r.get("Date") as string) || "";
@@ -700,13 +707,6 @@ export async function getStatsAdmin(maintenant = new Date()): Promise<StatsAdmin
     const heures = (r.get("Heures realisees") as number) || 0;
     const intervenanteId = ((r.get("Intervenant") as string[]) || [])[0] || "";
     const intervenante = intervenantes.get(intervenanteId);
-
-    if (
-      date.getFullYear() === maintenant.getFullYear() &&
-      date.getMonth() === maintenant.getMonth()
-    ) {
-      caMois += heures * (intervenante?.taux || 0);
-    }
 
     if (date >= lundi) {
       nombreSemaine += 1;
@@ -732,7 +732,11 @@ export async function getStatsAdmin(maintenant = new Date()): Promise<StatsAdmin
     ),
     nombreSemaine,
     heuresSemaine: Math.round(heuresSemaine * 100) / 100,
-    caMois: Math.round(caMois * 100) / 100,
+    caMois: calculerFacturation(
+      relevesDuMois(releveRecords, maintenant),
+      intervenantRecords,
+      clientRecords
+    ).totaux.fraisMandatHT,
     // Les référents partagent la table Equipe avec les intervenantes : sans ce
     // filtre, ils gonfleraient le décompte sans intervenir chez personne.
     intervenantesActives: intervenantRecords.filter(
@@ -860,9 +864,10 @@ export type InterventionVueFamille = {
  * Toutes les interventions réalisées chez un client, de la plus récente à la
  * plus ancienne.
  *
- * Le montant est calculé avec le taux horaire de l'intervenante qui a réalisé
- * l'intervention, comme ailleurs dans l'app. Le commentaire interne du relevé
- * n'est jamais exposé : seul `Mot pour la famille` l'est.
+ * Le montant est ce que la famille paie : les heures au tarif Caparel de sa
+ * tranche, déterminée par le total d'heures du mois (comme sur la page
+ * Facturation). Le commentaire interne du relevé n'est jamais exposé : seul
+ * `Mot pour la famille` l'est.
  */
 export async function getInterventionsFamille(
   clientId: string
@@ -879,15 +884,25 @@ export async function getInterventionsFamille(
       i.id,
       {
         nom: (i.get("Nom et Prenom") as string) || "Intervenante inconnue",
-        taux: (i.get("TauxHoraire") as number) || 0,
       },
     ])
   );
 
-  return releveRecords
-    .filter((r) =>
-      ((r.get("Client") as string[] | undefined) || []).includes(clientId)
-    )
+  const duClient = releveRecords.filter((r) =>
+    ((r.get("Client") as string[] | undefined) || []).includes(clientId)
+  );
+
+  // Le tarif dépend du volume du mois : on totalise d'abord les heures par mois.
+  const heuresParMois = new Map<string, number>();
+  for (const r of duClient) {
+    const cle = ((r.get("Date") as string) || "").slice(0, 7);
+    heuresParMois.set(
+      cle,
+      (heuresParMois.get(cle) || 0) + ((r.get("Heures realisees") as number) || 0)
+    );
+  }
+
+  return duClient
     .map((r) => {
       const heures = (r.get("Heures realisees") as number) || 0;
       const intervenante = intervenantes.get(
@@ -901,7 +916,14 @@ export async function getInterventionsFamille(
         heureArrivee: (r.get("Heure d'arrivee") as string) || "",
         heureDepart: (r.get("Heure de depart") as string) || "",
         heures,
-        montant: Math.round(heures * (intervenante?.taux || 0) * 100) / 100,
+        montant:
+          Math.round(
+            heures *
+              trancheDuMois(
+                heuresParMois.get(((r.get("Date") as string) || "").slice(0, 7)) || 0
+              ).tarif *
+              100
+          ) / 100,
         motPourLaFamille: (r.get("Mot pour la famille") as string) || "",
       };
     });
@@ -1177,4 +1199,211 @@ export async function majSimulation(
 
 export async function supprimerSimulation(id: string): Promise<void> {
   await base(TABLES.simulations).destroy(id);
+}
+
+// ---------------------------------------------------------------------------
+// Facturation du mois — ce que paie chaque famille, ce que touche chaque
+// intervenante (calcul dans src/lib/tarifs.ts)
+// ---------------------------------------------------------------------------
+
+export type LigneFactureFamille = {
+  intervenanteId: string;
+  intervenante: string;
+  heures: number;
+  brutHoraire: number;
+  salaireBrut: number;
+};
+
+export type FactureFamille = DetailFacture & {
+  clientId: string;
+  nom: string;
+  exoneration: Exoneration;
+  interventions: number;
+  lignes: LigneFactureFamille[];
+};
+
+export type PaieIntervenante = {
+  id: string;
+  nom: string;
+  brutHoraire: number;
+  /** TauxHoraire vide dans Airtable : le taux par défaut a été utilisé. */
+  tauxManquant: boolean;
+  heures: number;
+  salaireBrut: number;
+  salaireNet: number;
+  /** En mandataire, chaque famille est un employeur distinct. */
+  parFamille: { clientId: string; nom: string; heures: number; salaireBrut: number }[];
+};
+
+export type FacturationMois = {
+  familles: FactureFamille[];
+  intervenantes: PaieIntervenante[];
+  totaux: {
+    heures: number;
+    totalTTC: number;
+    salaireBrut: number;
+    chargesPatronales: number;
+    fraisMandatTTC: number;
+    tva: number;
+    fraisMandatHT: number;
+    salaireNet: number;
+  };
+  /** Relevés sans famille ou sans intervenante, laissés hors du calcul. */
+  relevesIgnores: number;
+};
+
+type Enregistrement = Airtable.Record<Airtable.FieldSet>;
+
+function relevesDuMois(releves: readonly Enregistrement[], mois: Date) {
+  const cle = `${mois.getFullYear()}-${String(mois.getMonth() + 1).padStart(2, "0")}`;
+  return releves.filter((r) => ((r.get("Date") as string) || "").startsWith(cle));
+}
+
+const arrondi2 = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Calcul pur à partir des enregistrements Airtable déjà chargés : sert à la
+ * page Facturation comme au chiffre d'affaires de l'accueil référent, pour
+ * que les deux affichent toujours le même montant.
+ */
+function calculerFacturation(
+  releves: readonly Enregistrement[],
+  intervenantRecords: readonly Enregistrement[],
+  clientRecords: readonly Enregistrement[]
+): FacturationMois {
+  const intervenantes = new Map(
+    intervenantRecords.map((i) => {
+      const taux = i.get("TauxHoraire");
+      const renseigne = typeof taux === "number" && taux > 0;
+      return [
+        i.id,
+        {
+          nom: (i.get("Nom et Prenom") as string) || "Intervenante inconnue",
+          brutHoraire: renseigne ? (taux as number) : SALAIRE_BRUT_DEFAUT,
+          tauxManquant: !renseigne,
+        },
+      ];
+    })
+  );
+  const clients = new Map(
+    clientRecords.map((c) => [
+      c.id,
+      {
+        nom: (c.get("Nom") as string) || "Famille sans nom",
+        exoneration: lireExoneration(c.get("Exoneration")),
+      },
+    ])
+  );
+
+  // famille → intervenante → heures
+  const heures = new Map<string, Map<string, number>>();
+  const interventions = new Map<string, number>();
+  let relevesIgnores = 0;
+
+  for (const r of releves) {
+    const clientId = ((r.get("Client") as string[]) || [])[0];
+    const intervenanteId = ((r.get("Intervenant") as string[]) || [])[0];
+    const h = (r.get("Heures realisees") as number) || 0;
+    if (!clientId || !intervenanteId || !clients.has(clientId) || !intervenantes.has(intervenanteId)) {
+      relevesIgnores += 1;
+      continue;
+    }
+    const parIntervenante = heures.get(clientId) || new Map<string, number>();
+    parIntervenante.set(intervenanteId, (parIntervenante.get(intervenanteId) || 0) + h);
+    heures.set(clientId, parIntervenante);
+    interventions.set(clientId, (interventions.get(clientId) || 0) + 1);
+  }
+
+  const familles: FactureFamille[] = [...heures.entries()].map(([clientId, parIntervenante]) => {
+    const client = clients.get(clientId)!;
+    const lignes: LigneFactureFamille[] = [...parIntervenante.entries()].map(([id, h]) => {
+      const i = intervenantes.get(id)!;
+      return {
+        intervenanteId: id,
+        intervenante: i.nom,
+        heures: arrondi2(h),
+        brutHoraire: i.brutHoraire,
+        salaireBrut: arrondi2(h * i.brutHoraire),
+      };
+    });
+    return {
+      clientId,
+      nom: client.nom,
+      exoneration: client.exoneration,
+      interventions: interventions.get(clientId) || 0,
+      lignes,
+      ...facturerFamille(
+        [...parIntervenante.entries()].map(([id, h]) => ({
+          heures: h,
+          brutHoraire: intervenantes.get(id)!.brutHoraire,
+        })),
+        client.exoneration
+      ),
+    };
+  });
+  familles.sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+
+  const paies = new Map<string, PaieIntervenante>();
+  for (const f of familles) {
+    for (const l of f.lignes) {
+      const i = intervenantes.get(l.intervenanteId)!;
+      const p = paies.get(l.intervenanteId) || {
+        id: l.intervenanteId,
+        nom: i.nom,
+        brutHoraire: i.brutHoraire,
+        tauxManquant: i.tauxManquant,
+        heures: 0,
+        salaireBrut: 0,
+        salaireNet: 0,
+        parFamille: [],
+      };
+      p.heures = arrondi2(p.heures + l.heures);
+      p.salaireBrut = arrondi2(p.salaireBrut + l.salaireBrut);
+      p.parFamille.push({ clientId: f.clientId, nom: f.nom, heures: l.heures, salaireBrut: l.salaireBrut });
+      paies.set(l.intervenanteId, p);
+    }
+  }
+  const intervenantesPaie = [...paies.values()]
+    .map((p) => ({ ...p, salaireNet: salaireNet(p.salaireBrut) }))
+    .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+
+  const somme = (cle: keyof DetailFacture) =>
+    arrondi2(familles.reduce((t, f) => t + (f[cle] as number), 0));
+
+  return {
+    familles,
+    intervenantes: intervenantesPaie,
+    totaux: {
+      heures: somme("heures"),
+      totalTTC: somme("totalTTC"),
+      salaireBrut: somme("salaireBrut"),
+      chargesPatronales: somme("chargesPatronales"),
+      fraisMandatTTC: somme("fraisMandatTTC"),
+      tva: somme("tva"),
+      fraisMandatHT: somme("fraisMandatHT"),
+      salaireNet: arrondi2(intervenantesPaie.reduce((t, p) => t + p.salaireNet, 0)),
+    },
+    relevesIgnores,
+  };
+}
+
+/**
+ * La facturation d'un mois. Seuls les relevés du mois sont demandés à
+ * Airtable (filtre côté serveur), avec les seules colonnes utiles.
+ */
+export async function getFacturationMois(mois: Date): Promise<FacturationMois> {
+  const cle = `${mois.getFullYear()}-${String(mois.getMonth() + 1).padStart(2, "0")}`;
+  const [releves, intervenantRecords, clientRecords] = await Promise.all([
+    base(TABLES.releves)
+      .select({
+        filterByFormula: `DATETIME_FORMAT({Date}, 'YYYY-MM') = '${cle}'`,
+        fields: ["Date", "Client", "Intervenant", "Heures realisees"],
+      })
+      .all(),
+    base(TABLES.intervenants)
+      .select({ fields: ["Nom et Prenom", "TauxHoraire"] })
+      .all(),
+    base(TABLES.clients).select({ fields: ["Nom", "Exoneration"] }).all(),
+  ]);
+  return calculerFacturation(releves, intervenantRecords, clientRecords);
 }

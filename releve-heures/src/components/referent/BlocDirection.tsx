@@ -52,7 +52,7 @@ export default function BlocDirection({
           <p className="a-kpi__value a-kpi__value--money">
             {formatEuros(stats.caMois)}
           </p>
-          <p className="a-kpi__meta">Sur le mois en cours</p>
+          <p className="a-kpi__meta">Frais de mandat HT, mois en cours</p>
         </div>
 
         <div className="cp-card a-kpi">

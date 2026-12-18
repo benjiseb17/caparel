@@ -14,9 +14,17 @@ export const NAV_INTERVENANTE: LienCharte[] = [
   { href: "/fiches-de-paie", label: "Fiches de paie", icone: "file" },
 ];
 
-/** Les onglets de l'espace référent. */
-export const NAV_REFERENT: LienCharte[] = [
-  { href: "/", label: "Accueil", icone: "home" },
-  { href: "/familles", label: "Mes familles", icone: "user" },
-  { href: "/simulateur", label: "Simulateur", icone: "calcul" },
-];
+/**
+ * Les onglets de l'espace référent. La facturation (montants des familles,
+ * salaires des intervenantes) n'apparaît que pour la direction.
+ */
+export function navReferent(accesComplet: boolean): LienCharte[] {
+  return [
+    { href: "/", label: "Accueil", icone: "home" },
+    { href: "/familles", label: "Mes familles", icone: "user" },
+    { href: "/simulateur", label: "Simulateur", icone: "calcul" },
+    ...(accesComplet
+      ? [{ href: "/facturation", label: "Facturation", icone: "euro" } as const]
+      : []),
+  ];
+}

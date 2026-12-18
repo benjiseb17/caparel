@@ -76,7 +76,7 @@ export default function AccueilIntervenante({
 
           <div className="cp-card a-kpi">
             <div className="a-kpi__head">
-              <span className="a-kpi__label">Chiffre d&apos;affaires</span>
+              <span className="a-kpi__label">Salaire brut</span>
               <span className="cp-chip-icon">
                 <Icone nom="euro" />
               </span>
@@ -84,7 +84,7 @@ export default function AccueilIntervenante({
             <p className="a-kpi__value a-kpi__value--money">
               {formatEuros(totalCA)}
             </p>
-            <p className="a-kpi__meta">Heures réalisées × votre taux horaire</p>
+            <p className="a-kpi__meta">Heures réalisées × votre taux horaire brut</p>
           </div>
 
           <div className="cp-card a-kpi a-kpi--compact">

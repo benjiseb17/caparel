@@ -1198,3 +1198,107 @@
   background: var(--cp-mint);
   color: var(--cp-teal-ink);
 }
+
+/* ==========================================================================
+   Facturation du mois (direction)
+   Même lecture que le résultat du simulateur : un total, puis son détail.
+   ========================================================================== */
+.f-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--cp-s-2) var(--cp-s-4);
+  margin-bottom: var(--cp-s-3);
+}
+.f-head__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-s-2);
+}
+.f-head .cp-badge {
+  background: var(--cp-mint);
+}
+.f-lignes {
+  margin: 0;
+}
+.f-ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--cp-s-4);
+  padding: 9px 0;
+  border-bottom: 1px solid var(--cp-border-soft);
+  font-size: var(--cp-fs-base);
+}
+.f-ligne dt {
+  color: var(--cp-text-soft);
+}
+.f-ligne dd {
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.f-ligne--total {
+  padding: 4px 0 12px;
+  border-bottom: 1px solid var(--cp-border);
+}
+.f-ligne--total dt {
+  color: var(--cp-text);
+  font-weight: 700;
+}
+.f-ligne--total dd {
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-fs-2xl);
+  color: var(--cp-teal-strong);
+}
+.f-ligne--sous {
+  padding-left: var(--cp-s-4);
+  font-size: 14px;
+}
+.f-ligne--sous dt,
+.f-ligne--sous dd {
+  color: var(--cp-text-muted);
+  font-weight: 600;
+}
+.f-ligne:last-child {
+  border-bottom: 0;
+}
+.f-note {
+  margin-top: var(--cp-s-3);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--cp-text-muted);
+}
+.f-alerte {
+  display: flex;
+  gap: var(--cp-s-2);
+  align-items: flex-start;
+  padding: 12px var(--cp-s-4);
+  border-radius: var(--cp-r-md);
+  background: #fff4e5;
+  color: #8a4b08;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.f-grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--cp-s-4);
+}
+@media (max-width: 900px) {
+  .f-grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .f-ligne--total dd {
+    font-size: var(--cp-fs-xl);
+  }
+}
+/* Montants au centime : plus longs que les KPI des autres pages. */
+.f-kpis .a-kpi__value {
+  font-size: var(--cp-fs-2xl);
+  white-space: nowrap;
+}

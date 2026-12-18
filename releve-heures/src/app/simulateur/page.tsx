@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import Header from "@/components/charte/Header";
-import { NAV_REFERENT } from "@/lib/navigation";
+import { navReferent } from "@/lib/navigation";
 import { getCompteById } from "@/lib/airtable";
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export default async function SimulateurPage() {
       className="cp-root"
       style={{ display: "flex", flexDirection: "column", height: "100dvh" }}
     >
-      <Header liens={NAV_REFERENT} actif="/simulateur" />
+      <Header liens={navReferent(profil.accesComplet)} actif="/simulateur" />
       <iframe
         src="/simulateur/contenu"
         title="Simulateur d'aides Caparel"
