@@ -18,4 +18,5 @@ export const NAV_INTERVENANTE: LienCharte[] = [
 export const NAV_REFERENT: LienCharte[] = [
   { href: "/", label: "Accueil", icone: "home" },
   { href: "/familles", label: "Mes familles", icone: "user" },
+  { href: "/simulateur", label: "Simulateur", icone: "calcul" },
 ];

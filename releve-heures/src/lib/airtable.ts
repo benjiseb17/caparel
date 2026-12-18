@@ -40,7 +40,9 @@ export const TABLES = {
   leads: process.env.AIRTABLE_TABLE_LEADS || "tblcVywextjxuUGYK", // Leads
   reinitialisations:
     process.env.AIRTABLE_TABLE_REINITIALISATIONS || "tbl1tA2DDGikRaOra", // Reinitialisations
-  suivis: process.env.AIRTABLE_TABLE_SUIVIS || "tblxcmPuzVXXRoLyq", // Suivis
+  suivis: process.env.AIRTABLE_TABLE_SUIVIS || "tblxcmPuzVXXRoLyq",
+  simulations:
+    process.env.AIRTABLE_TABLE_SIMULATIONS || "tbl6E0vLSrBcH6Lm8", // Simulations // Suivis
   candidatures:
     process.env.AIRTABLE_TABLE_CANDIDATURES || "tblQbOYHQi6aPJ3rk", // Candidatures
 };
@@ -1001,4 +1003,178 @@ export async function creerSuivi(suivi: {
   });
 
   return record.id;
+}
+
+// ---------------------------------------------------------------------------
+// Simulations — les fiches du simulateur d'aides (espace référent)
+// ---------------------------------------------------------------------------
+
+/** Ce que le formulaire du simulateur fournit : tout sauf la traçabilité. */
+export type ContenuSimulation = {
+  famille: string;
+  ville: string;
+  dept: string;
+  age: number;
+  gir: string;
+  heures: number;
+  tranche: string;
+  facture: number;
+  aideType: string;
+  aide: number;
+  creditImpot: number;
+  resteMois: number;
+  resteHeure: number;
+  caHT: number;
+  notes: string;
+  aides: string[];
+  demarches: string[];
+  inputs: Record<string, string | boolean>;
+};
+
+/** Une fiche telle que le simulateur la relit (camelCase, comme il l'envoie). */
+export type Simulation = ContenuSimulation & {
+  id: string;
+  createdBy: string;
+  createdByName: string;
+  updatedBy: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Correspondance camelCase (simulateur) → colonne Airtable. */
+const COLONNES_SIMULATION = {
+  famille: "Famille",
+  ville: "Ville",
+  dept: "Dept",
+  age: "Age",
+  gir: "GIR",
+  heures: "Heures",
+  tranche: "Tranche",
+  facture: "Facture",
+  aideType: "AideType",
+  aide: "Aide",
+  creditImpot: "CreditImpot",
+  resteMois: "ResteMois",
+  resteHeure: "ResteHeure",
+  caHT: "CaHT",
+  notes: "Notes",
+} as const;
+
+function lireJson<T>(valeur: unknown, defaut: T, estValide: (v: unknown) => boolean): T {
+  if (typeof valeur !== "string" || !valeur) return defaut;
+  try {
+    const v = JSON.parse(valeur);
+    return estValide(v) ? (v as T) : defaut;
+  } catch {
+    return defaut;
+  }
+}
+
+function mapSimulation(record: Airtable.Record<Airtable.FieldSet>): Simulation {
+  const f = record.fields;
+  const texte = (nom: string) => (typeof f[nom] === "string" ? (f[nom] as string) : "");
+  const nombre = (nom: string) => (typeof f[nom] === "number" ? (f[nom] as number) : 0);
+
+  return {
+    id: record.id,
+    famille: texte("Famille"),
+    ville: texte("Ville"),
+    dept: texte("Dept"),
+    age: nombre("Age"),
+    gir: texte("GIR"),
+    heures: nombre("Heures"),
+    tranche: texte("Tranche"),
+    facture: nombre("Facture"),
+    aideType: texte("AideType"),
+    aide: nombre("Aide"),
+    creditImpot: nombre("CreditImpot"),
+    resteMois: nombre("ResteMois"),
+    resteHeure: nombre("ResteHeure"),
+    caHT: nombre("CaHT"),
+    notes: texte("Notes"),
+    aides: lireJson<string[]>(f["Aides"], [], Array.isArray),
+    demarches: lireJson<string[]>(f["Demarches"], [], Array.isArray),
+    inputs: lireJson<Record<string, string | boolean>>(
+      f["Inputs"],
+      {},
+      (v) => typeof v === "object" && v !== null && !Array.isArray(v)
+    ),
+    createdBy: texte("CreePar"),
+    createdByName: texte("CreeParNom"),
+    updatedBy: texte("MisAJourPar"),
+    createdAt: texte("CreeLe"),
+    updatedAt: texte("MisAJourLe"),
+  };
+}
+
+function champsSimulation(contenu: ContenuSimulation): Airtable.FieldSet {
+  const champs: Airtable.FieldSet = {};
+  for (const [cle, colonne] of Object.entries(COLONNES_SIMULATION)) {
+    champs[colonne] = contenu[cle as keyof typeof COLONNES_SIMULATION];
+  }
+  champs["Aides"] = JSON.stringify(contenu.aides);
+  champs["Demarches"] = JSON.stringify(contenu.demarches);
+  champs["Inputs"] = JSON.stringify(contenu.inputs);
+  return champs;
+}
+
+/** Toutes les fiches, la plus récemment modifiée en premier. */
+export async function listerSimulations(): Promise<Simulation[]> {
+  const records = await base(TABLES.simulations)
+    .select({ sort: [{ field: "MisAJourLe", direction: "desc" }] })
+    .all();
+  return records.map(mapSimulation);
+}
+
+/**
+ * Vrai si l'identifiant désigne bien une fiche de la table Simulations.
+ *
+ * Indispensable avant toute modification ou suppression : `find()` résout un
+ * identifiant sur toute la base, quelle que soit la table visée, alors que
+ * `RECORD_ID()` dans un filtre reste limité à la table. Sans ce contrôle,
+ * l'identifiant d'un client ou d'un relevé pourrait être passé à l'API.
+ */
+export async function simulationExiste(id: string): Promise<boolean> {
+  if (!/^rec[A-Za-z0-9]{14}$/.test(id)) return false;
+  const records = await base(TABLES.simulations)
+    .select({ filterByFormula: `RECORD_ID() = "${id}"`, maxRecords: 1, fields: ["Famille"] })
+    .firstPage();
+  return records.length === 1;
+}
+
+export async function creerSimulation(
+  contenu: ContenuSimulation,
+  auteur: { id: string; nom: string }
+): Promise<string> {
+  const maintenant = new Date().toISOString();
+  const record = await base(TABLES.simulations).create({
+    ...champsSimulation(contenu),
+    CreePar: auteur.id,
+    CreeParNom: auteur.nom,
+    MisAJourPar: auteur.id,
+    CreeLe: maintenant,
+    MisAJourLe: maintenant,
+  });
+  return record.id;
+}
+
+/**
+ * Met à jour le contenu d'une fiche. Les colonnes de création ne sont pas
+ * envoyées, donc Airtable les conserve : l'auteur d'origine ne peut pas être
+ * réécrit, même par un navigateur qui enverrait un autre `createdBy`.
+ */
+export async function majSimulation(
+  id: string,
+  contenu: ContenuSimulation,
+  auteur: { id: string }
+): Promise<void> {
+  await base(TABLES.simulations).update(id, {
+    ...champsSimulation(contenu),
+    MisAJourPar: auteur.id,
+    MisAJourLe: new Date().toISOString(),
+  });
+}
+
+export async function supprimerSimulation(id: string): Promise<void> {
+  await base(TABLES.simulations).destroy(id);
 }
