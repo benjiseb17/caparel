@@ -1316,6 +1316,11 @@
   white-space: nowrap;
 }
 
+/* Deux versions du logo : la version nuit n'apparaît qu'en mode sombre. */
+.logo-nuit {
+  display: none !important;
+}
+
 /* ==========================================================================
    Mode nuit : suit le réglage du téléphone ou de l'ordinateur.
    Toute la charte passe par les variables ci-dessus, il suffit donc de les
@@ -1355,12 +1360,12 @@
     --color-muted: #9aabc0;
   }
 
-  /* Le logo est un PNG au texte marine : posé sur une pastille blanche. */
-  .cp-logo__img {
-    padding: 4px 10px;
-    border-radius: var(--cp-r-sm);
-    background: #ffffff;
-    box-sizing: content-box;
+  /* Logo au texte clair (public/caparel-logo-nuit.png). */
+  .logo-jour {
+    display: none !important;
+  }
+  .logo-nuit {
+    display: block !important;
   }
 
   .a-remark__meta {

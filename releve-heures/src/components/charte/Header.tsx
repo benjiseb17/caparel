@@ -34,12 +34,19 @@ export default function Header({
       <div className="cp-container a-header__inner">
         <Link className="cp-logo" href="/" aria-label="Caparel, accueil">
           <Image
-            className="cp-logo__img"
+            className="cp-logo__img logo-jour"
             src="/caparel-logo.png"
             alt="Caparel — Aide à domicile aux personnes âgées"
             width={1872}
             height={562}
             priority
+          />
+          <Image
+            className="cp-logo__img logo-nuit"
+            src="/caparel-logo-nuit.png"
+            alt=""
+            width={1872}
+            height={562}
           />
         </Link>
 
