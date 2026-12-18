@@ -1315,3 +1315,68 @@
   font-size: var(--cp-fs-2xl);
   white-space: nowrap;
 }
+
+/* ==========================================================================
+   Mode nuit : suit le réglage du téléphone ou de l'ordinateur.
+   Toute la charte passe par les variables ci-dessus, il suffit donc de les
+   redéfinir. Le marine devient le texte clair, et les boutons « marine »
+   s'inversent (fond clair, texte foncé) pour rester bien visibles.
+   ========================================================================== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --cp-navy: #e8eef6;
+    --cp-navy-hover: #c9d5e4;
+    --cp-teal: #2bb8a6;
+    --cp-teal-strong: #4fd0bf;
+    --cp-teal-ink: #6fd8ca;
+    --cp-teal-soft: #7fd3c8;
+    --cp-teal-pale: #9fe3d9;
+    --cp-mint: #143a3c;
+
+    --cp-bg: #0c1626;
+    --cp-surface: #142238;
+    --cp-surface-alt: #182a44;
+    --cp-border: #27394f;
+    --cp-border-soft: #1f3048;
+    --cp-border-dashed: #34485f;
+
+    --cp-text-muted: #9aabc0;
+    --cp-text-soft: #b9c7d7;
+    --cp-on-navy: #0f1b2d;
+    --cp-on-navy-muted: #3f5166;
+    --cp-on-navy-soft: #2a3a50;
+
+    /* Variables Tailwind (bouton de déconnexion, fond de page) */
+    --background: #0c1626;
+    --foreground: #e8eef6;
+    --color-navy: #e8eef6;
+    --color-muted: #9aabc0;
+  }
+
+  /* Le logo est un PNG au texte marine : posé sur une pastille blanche. */
+  .cp-logo__img {
+    padding: 4px 10px;
+    border-radius: var(--cp-r-sm);
+    background: #ffffff;
+    box-sizing: content-box;
+  }
+
+  .a-remark__meta {
+    color: var(--cp-text-muted);
+  }
+  .cp-input[aria-invalid="true"] {
+    border-color: #ff8a7a;
+  }
+  .cp-error {
+    color: #ff8a7a;
+  }
+  .f-alerte {
+    background: #3a2a12;
+    color: #ffd59a;
+  }
+  .f-reel .f-inv td {
+    border-bottom-color: rgba(111, 216, 202, 0.15);
+  }
+}

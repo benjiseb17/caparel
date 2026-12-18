@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Inter,
   Plus_Jakarta_Sans,
@@ -33,6 +33,14 @@ const nunito = Nunito_Sans({
   subsets: ["latin"],
   weight: ["400", "600", "700"],
 });
+
+// Couleur de la barre du navigateur, de jour comme de nuit.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f7f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c1626" },
+  ],
+};
 
 export const metadata: Metadata = {
   title: "Caparel — Relevé d'heures",
