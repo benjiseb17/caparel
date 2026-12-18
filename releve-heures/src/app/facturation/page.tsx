@@ -197,6 +197,39 @@ export default async function FacturationPage({
                       </tr>
                     </tfoot>
                   </table>
+                  {f.aides && (
+                    <div className="f-reel">
+                      <table className="f-inv">
+                        <tbody>
+                          <tr>
+                            <td>Facture du mois</td>
+                            <td>{eur(f.totalTTC)}</td>
+                          </tr>
+                          {f.aides.apa > 0 && (
+                            <tr>
+                              <td>− APA (Département, GIR {f.aides.gir})</td>
+                              <td>{eur(f.aides.apa)}</td>
+                            </tr>
+                          )}
+                          <tr>
+                            <td>− Crédit d&apos;impôt (moyenne mensuelle)</td>
+                            <td>{eur(f.aides.creditImpot)}</td>
+                          </tr>
+                        </tbody>
+                        <tfoot>
+                          <tr>
+                            <td>Coût réel pour la famille</td>
+                            <td>{eur(f.aides.resteACharge)}</td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                      <p className="f-note" style={{ margin: "6px 0 0" }}>
+                        Soit {eur(f.aides.resteParHeure)} de l&apos;heure.
+                        {f.aides.plafondAtteint && " Plafond annuel du crédit d'impôt atteint."}
+                        {f.aides.revenusEstimes && " Revenus non renseignés : 1 800 €/mois par défaut."}
+                      </p>
+                    </div>
+                  )}
                   <p className="f-note">
                     <b>Interne :</b> il reste à Caparel {eur(f.fraisMandatHT)} HT (
                     {parHeure(f.fraisMandatHT, f.heures)}/h), soit{" "}
@@ -239,6 +272,8 @@ export default async function FacturationPage({
             </table>
             <p className="f-note">
               Soit {eur(totaux.fraisMandatTTC)} TTC, dont {eur(totaux.tva)} de TVA.
+              {totaux.resteACharge !== undefined &&
+                ` Coût réel pour l'ensemble des familles, après APA (${eur(totaux.apa ?? 0)}) et crédit d'impôt (${eur(totaux.creditImpot ?? 0)}) : ${eur(totaux.resteACharge)}.`}
             </p>
           </section>
         )}

@@ -1211,6 +1211,26 @@
   gap: var(--cp-s-2) var(--cp-s-4);
   margin-bottom: var(--cp-s-3);
 }
+.f-reel {
+  margin-top: var(--cp-s-4);
+  padding: var(--cp-s-3) var(--cp-s-4);
+  border-radius: 14px;
+  background: var(--cp-mint);
+}
+.f-reel .f-inv td {
+  border-bottom-color: rgba(11, 122, 112, 0.12);
+}
+.f-reel .f-inv td:nth-child(2) {
+  color: inherit;
+  font-weight: 700;
+}
+.f-reel .f-inv tfoot td {
+  border-top-color: var(--cp-teal-ink);
+  color: var(--cp-teal-ink);
+}
+.f-reel .f-inv tfoot td:nth-child(2) {
+  font-size: var(--cp-fs-lg);
+}
 .f-inv {
   width: 100%;
   border-collapse: collapse;

@@ -2,8 +2,13 @@ import Airtable from "airtable";
 import { formatDateFr } from "@/lib/format";
 import { champsAttribution, type Attribution } from "@/lib/attribution";
 import {
+  aidesFamille,
+  deptDeLAdresse,
   facturerFamille,
   lireExoneration,
+  lireGir,
+  REVENUS_DEFAUT,
+  type DetailAides,
   salaireNet,
   SALAIRE_BRUT_DEFAUT,
   trancheDuMois,
@@ -1220,6 +1225,8 @@ export type FactureFamille = DetailFacture & {
   exoneration: Exoneration;
   interventions: number;
   lignes: LigneFactureFamille[];
+  /** APA, crédit d'impôt et coût réel ; rempli par getFacturationMois. */
+  aides?: DetailAides & { gir: number; revenusEstimes: boolean };
 };
 
 export type PaieIntervenante = {
@@ -1247,6 +1254,9 @@ export type FacturationMois = {
     tva: number;
     fraisMandatHT: number;
     salaireNet: number;
+    apa?: number;
+    creditImpot?: number;
+    resteACharge?: number;
   };
   /** Relevés sans famille ou sans intervenante, laissés hors du calcul. */
   relevesIgnores: number;
@@ -1403,7 +1413,40 @@ export async function getFacturationMois(mois: Date): Promise<FacturationMois> {
     base(TABLES.intervenants)
       .select({ fields: ["Nom et Prenom", "TauxHoraire"] })
       .all(),
-    base(TABLES.clients).select({ fields: ["Nom", "Exoneration"] }).all(),
+    base(TABLES.clients)
+      .select({ fields: ["Nom", "Exoneration", "GIR", "Revenus mensuels", "Heures APA par mois", "Adresse"] })
+      .all(),
   ]);
-  return calculerFacturation(releves, intervenantRecords, clientRecords);
+  const facturation = calculerFacturation(releves, intervenantRecords, clientRecords);
+
+  // Reste à charge, comme le simulateur : APA (GIR 1 à 4) puis crédit d'impôt.
+  const parId = new Map(clientRecords.map((c) => [c.id, c]));
+  for (const f of facturation.familles) {
+    const c = parId.get(f.clientId)!;
+    const { gir } = lireGir(c.get("GIR"));
+    const revenus = c.get("Revenus mensuels");
+    const revenusEstimes = gir > 0 && typeof revenus !== "number";
+    const heuresApa = c.get("Heures APA par mois");
+    f.aides = {
+      gir,
+      revenusEstimes,
+      ...aidesFamille(
+        f,
+        {
+          gir,
+          girRenseigne: gir > 0,
+          revenus: typeof revenus === "number" ? revenus : REVENUS_DEFAUT,
+          dept: deptDeLAdresse(c.get("Adresse")),
+          heuresApa: typeof heuresApa === "number" ? heuresApa : 0,
+        },
+        mois
+      ),
+    };
+  }
+  const total = (cle: "apa" | "creditImpot" | "resteACharge") =>
+    arrondi2(facturation.familles.reduce((t, f) => t + (f.aides?.[cle] ?? 0), 0));
+  facturation.totaux.apa = total("apa");
+  facturation.totaux.creditImpot = total("creditImpot");
+  facturation.totaux.resteACharge = total("resteACharge");
+  return facturation;
 }
